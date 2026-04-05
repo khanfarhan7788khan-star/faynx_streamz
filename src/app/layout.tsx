@@ -5,8 +5,10 @@ import Navbar from "@/components/Navbar";
 export const metadata: Metadata = {
   title: { default: "Faynx Streamx", template: "%s – Faynx Streamx" },
   description: "Stream thousands of movies and TV shows for free.",
+  verification: {
+    google: "QvpuQ4ZvsFhAoGx_YwUAvPzi4VT4FhD7OUsaKiAooLQ",
+  },
 };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
