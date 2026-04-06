@@ -35,7 +35,14 @@ export default async function HomePage() {
 
   return (
   <div>
-    <HeroBanner items={heroItems} />
+   <HeroBanner items={heroItems} />
+
+<div className="max-w-5xl mx-auto px-4 py-6 text-gray-300">
+  <h1>Faynx - Watch Movies & Streaming Platform</h1>
+  <p>
+    Faynx is an online streaming platform where you can watch movies and TV shows.
+  </p>
+</div>
 
     {/* ✅ SEO CONTENT (CORRECT POSITION) */}
     <div className="max-w-5xl mx-auto px-4 py-6 text-gray-300">
