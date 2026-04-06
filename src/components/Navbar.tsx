@@ -53,7 +53,7 @@ export default function Navbar() {
         <Link href="/" className="flex-shrink-0 mr-2">
           <span className="text-[22px] font-display tracking-[0.22em]"
             style={{ background:"linear-gradient(135deg,#e50914 0%,#ff6b6b 100%)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
-            STREAMVAULT
+            Faynx Streamx
           </span>
         </Link>
 

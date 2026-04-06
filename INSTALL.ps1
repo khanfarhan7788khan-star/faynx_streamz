@@ -1,11 +1,11 @@
 Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "  StreamVault - Setup Script" -ForegroundColor Cyan
+Write-Host "  Faynx Streamx - Setup Script" -ForegroundColor Cyan
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host ""
 
 if (-not (Test-Path "package.json")) {
     Write-Host "ERROR: package.json not found!" -ForegroundColor Red
-    Write-Host "Please run this script from inside the StreamVault folder." -ForegroundColor Yellow
+    Write-Host "Please run this script from inside the Faynx Streamx folder." -ForegroundColor Yellow
     Read-Host "Press Enter to exit"
     exit 1
 }
@@ -36,7 +36,7 @@ if (-not (Test-Path ".env.local")) {
 }
 
 Write-Host ""
-Write-Host "Step 3: Starting StreamVault..." -ForegroundColor Green
+Write-Host "Step 3: Starting Faynx Streamx..." -ForegroundColor Green
 Write-Host ""
 Write-Host "Open your browser at: http://localhost:3000" -ForegroundColor Cyan
 Write-Host "Press Ctrl+C to stop the server." -ForegroundColor Gray

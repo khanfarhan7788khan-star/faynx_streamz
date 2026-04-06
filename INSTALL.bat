@@ -1,11 +1,11 @@
 @echo off
 echo ================================================
-echo   StreamVault with Firebase Auth - Setup
+echo   Faynx Streamx with Firebase Auth - Setup
 echo ================================================
 echo.
 
 if not exist "package.json" (
-    echo ERROR: Run this from the StreamVault folder!
+    echo ERROR: Run this from the Faynx Streamx folder!
     pause & exit /b 1
 )
 
@@ -32,7 +32,7 @@ if not exist ".env.local" (
 )
 
 echo.
-echo [3/3] Starting StreamVault...
+echo [3/3] Starting Faynx Streamx...
 echo.
 echo  Open browser: http://localhost:3000
 echo  Firebase Auth: Email, Google, GitHub sign-in ready!
