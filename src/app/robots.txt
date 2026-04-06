@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://faynx-streamx.vercel.app/sitemap.xml
