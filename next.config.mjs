@@ -2,9 +2,12 @@
 const nextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" }
+      { protocol:"https", hostname:"image.tmdb.org", pathname:"/t/p/**" },
+      { protocol:"https", hostname:"lh3.googleusercontent.com" },
+      { protocol:"https", hostname:"avatars.githubusercontent.com" },
+      { protocol:"https", hostname:"firebasestorage.googleapis.com" },
     ],
-    unoptimized: true
-  }
+    unoptimized: true,
+  },
 };
 export default nextConfig;

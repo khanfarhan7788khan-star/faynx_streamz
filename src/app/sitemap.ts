@@ -1,15 +1,17 @@
-export default function sitemap() {
+export default async function sitemap() {
+  const baseUrl = "https://faynx-streamx.vercel.app";
+
   return [
     {
-      url: "https://faynx-streamx.vercel.app",
+      url: `${baseUrl}/`,
       lastModified: new Date(),
     },
     {
-      url: "https://faynx-streamx.vercel.app/movies",
+      url: `${baseUrl}/movies`,
       lastModified: new Date(),
     },
     {
-      url: "https://faynx-streamx.vercel.app/tv",
+      url: `${baseUrl}/tv`,
       lastModified: new Date(),
     },
   ];
