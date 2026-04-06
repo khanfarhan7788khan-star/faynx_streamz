@@ -28,23 +28,14 @@ export default async function HomePage() {
     tmdb.genres.movies(),
   ]);
 
-  const heroItems = [
-    ...trendM.results.slice(0, 4),
-    ...trendTV.results.slice(0, 3),
-  ].sort(() => Math.random() - 0.5).slice(0, 7);
+  const heroItems = trendM.results.slice(0, 10).map(m => toRow(m, "movie"));
 
-  return (
+ return (
   <div>
-   <HeroBanner items={heroItems} />
+    {/* ✅ Hero */}
+    <HeroBanner items={heroItems} />
 
-<div className="max-w-5xl mx-auto px-4 py-6 text-gray-300">
-  <h1>Faynx - Watch Movies & Streaming Platform</h1>
-  <p>
-    Faynx is an online streaming platform where you can watch movies and TV shows.
-  </p>
-</div>
-
-    {/* ✅ SEO CONTENT (CORRECT POSITION) */}
+    {/* ✅ SEO CONTENT (ONLY ONCE, RIGHT PLACE) */}
     <div className="max-w-5xl mx-auto px-4 py-6 text-gray-300">
       <h1 className="text-3xl font-bold mb-3">
         Faynx - Watch Movies & Streaming Platform
@@ -66,6 +57,7 @@ export default async function HomePage() {
       </p>
     </div>
 
+    {/* ✅ MAIN CONTENT */}
     <div className="max-w-7xl mx-auto -mt-4 relative z-10">
       <MediaRow title="🔥 Trending Movies" items={trendM.results.slice(0,20).map(m=>toRow(m,"movie"))} viewAllHref="/movies?filter=trending" showRank cardSize="lg"/>
       <MediaRow title="📺 Trending TV Shows" items={trendTV.results.slice(0,20).map(m=>toRow(m,"tv"))} viewAllHref="/tv?filter=trending" showRank cardSize="lg"/>
