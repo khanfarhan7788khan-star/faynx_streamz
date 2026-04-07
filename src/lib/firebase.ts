@@ -1,35 +1,22 @@
 import { initializeApp, getApps } from "firebase/app";
 import {
-  getAuth,
-  GoogleAuthProvider,
-  GithubAuthProvider,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  sendPasswordResetEmail,
-  updateProfile,
-  onAuthStateChanged,
-  type User,
+  getAuth, GoogleAuthProvider, GithubAuthProvider,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signInWithPopup, signOut, sendPasswordResetEmail,
+  updateProfile, onAuthStateChanged, type User,
 } from "firebase/auth";
 import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  arrayUnion,
-  arrayRemove,
-  serverTimestamp,
+  getFirestore, doc, setDoc, getDoc, updateDoc,
+  arrayUnion, serverTimestamp,
 } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "faynx-streamx.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "faynx-streamx",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "faynx-streamx.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "faynx-streamx",
   storageBucket: "faynx-streamx.appspot.com",
-  messagingSenderId: "auto",
-  appId: "auto",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:000000000000",
 };
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
@@ -63,15 +50,13 @@ export async function signInWithGithub() {
   return cred.user;
 }
 
-export async function logout() {
-  await signOut(auth);
-}
+export async function logout() { await signOut(auth); }
 
 export async function resetPassword(email: string) {
   await sendPasswordResetEmail(auth, email);
 }
 
-// ── Firestore user doc ────────────────────────────────────────────────────────
+// ── Firestore user document ───────────────────────────────────────────────────
 async function createUserDoc(user: User, displayName: string) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
@@ -87,7 +72,7 @@ async function createUserDoc(user: User, displayName: string) {
   }
 }
 
-// ── Watchlist (Firestore) ─────────────────────────────────────────────────────
+// ── Watchlist ─────────────────────────────────────────────────────────────────
 export interface WatchlistItemFS {
   id: number;
   mediaType: "movie" | "tv";
@@ -106,8 +91,7 @@ export async function removeFromWatchlist(uid: string, id: number, mediaType: st
   const ref = doc(db, "users", uid);
   const snap = await getDoc(ref);
   if (!snap.exists()) return;
-  const data = snap.data();
-  const updated = (data.watchlist || []).filter(
+  const updated = (snap.data().watchlist || []).filter(
     (w: WatchlistItemFS) => !(w.id === id && w.mediaType === mediaType)
   );
   await updateDoc(ref, { watchlist: updated });

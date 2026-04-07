@@ -96,7 +96,7 @@ export default function AuthPage({ mode }: Props) {
           <div className="w-9 h-9 bg-[#e50914] rounded-lg flex items-center justify-center brand-glow">
             <Flame size={20} className="text-white"/>
           </div>
-          <span className="text-xl font-display tracking-[0.2em] text-white">Faynx Streamx</span>
+          <span className="text-xl font-display tracking-[0.2em] text-white">STREAMVAULT</span>
         </Link>
 
         <div>
@@ -126,7 +126,7 @@ export default function AuthPage({ mode }: Props) {
           </div>
         </div>
 
-        <p className="text-gray-700 text-xs">Content data provided by TMDB · © 2024 Faynx Streamx</p>
+        <p className="text-gray-700 text-xs">Content data provided by TMDB · © 2024Faynx Streamx</p>
       </div>
 
       {/* Right panel - auth form */}
@@ -135,7 +135,7 @@ export default function AuthPage({ mode }: Props) {
           {/* Mobile logo */}
           <Link href="/" className="flex items-center gap-2 mb-8 lg:hidden">
             <div className="w-8 h-8 bg-[#e50914] rounded-lg flex items-center justify-center"><Flame size={17} className="text-white"/></div>
-            <span className="text-lg font-display tracking-[0.2em] text-white">Faynx Streamx</span>
+            <span className="text-lg font-display tracking-[0.2em] text-white">STREAMVAULT</span>
           </Link>
 
           {/* Card */}
@@ -159,7 +159,7 @@ export default function AuthPage({ mode }: Props) {
               </div>
             ) : (
               <div className="mb-6">
-                <h2 className="text-xl font-bold text-white mb-1">{tab==="login"?"Welcome back":"Join Faynx Streamx"}</h2>
+                <h2 className="text-xl font-bold text-white mb-1">{tab==="login"?"Welcome back":"JoinFaynx Streamx"}</h2>
                 <p className="text-gray-400 text-sm">{tab==="login"?"Sign in to your account":"Create your free account today"}</p>
               </div>
             )}
