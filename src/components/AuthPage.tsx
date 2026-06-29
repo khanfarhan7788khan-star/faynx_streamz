@@ -61,8 +61,12 @@ export default function AuthPage({ mode }: Props) {
       else await signInWithEmail(email, password);
       router.push("/");
     } catch (err: any) {
-      setError(friendlyError(err.code));
-    } finally {
+  console.error("Firebase Error:", err);
+  console.error("Code:", err.code);
+  console.error("Message:", err.message);
+
+  setError(`${err.code}: ${err.message}`);
+} finally {
       setLoading(false);
     }
   };
