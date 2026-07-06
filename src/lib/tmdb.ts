@@ -3,7 +3,7 @@ import type { TMDBMovie, TMDBTVShow, TMDBSeason, TMDBCredits, TMDBVideo, TMDBPag
 const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || "";
 const BASE_URL = "https://api.themoviedb.org/3";
 export const IMAGE_BASE = "https://image.tmdb.org/t/p";
-export const EMBED_BASE = process.env.NEXT_PUBLIC_EMBED_BASE || "https://web.nxsha.space/watch";
+export const EMBED_BASE = process.env.NEXT_PUBLIC_EMBED_BASE || "https:///watch";
 
 async function fetchTMDB<T>(endpoint: string, params: Record<string, string> = {}): Promise<T> {
   const url = new URL(`${BASE_URL}${endpoint}`);
