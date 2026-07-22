@@ -1,83 +1,70 @@
 @echo off
-titleFaynx Streamx Setup
-color 0A
+title FAYNX STREAMX - Setup
+color 0D
 echo.
-echo  ============================================
-echo  Faynx Streamx - One-Click Setup
-echo  ============================================
+echo  ╔══════════════════════════════════════════╗
+echo  ║       FAYNX STREAMX  v1.0  SETUP        ║
+echo  ╚══════════════════════════════════════════╝
 echo.
 
-:: Check Node.js installed
 node --version >nul 2>&1
 if errorlevel 1 (
-    echo  [ERROR] Node.js is not installed!
+    echo  [ERROR] Node.js is NOT installed.
+    echo  Download: https://nodejs.org/en/download
     echo.
-    echo  Please download and install Node.js from:
-    echo  https://nodejs.org/en/download
-    echo.
-    echo  After installing, run this script again.
-    echo.
-    pause
-    exit /b 1
+    pause & exit /b 1
 )
-
-:: Check we're in the right folder
 if not exist "package.json" (
-    echo  [ERROR] package.json not found!
+    echo  [ERROR] Run this from inside the StreamVault folder.
+    echo  The folder should contain package.json
     echo.
-    echo  Make sure you run this from INSIDE theFaynx Streamx folder.
-    echo  The folder should contain: package.json, src/, public/
-    echo.
-    pause
-    exit /b 1
+    pause & exit /b 1
 )
 
-echo  Node.js found: 
+echo  Node.js detected:
 node --version
 echo.
-echo  [1/3] Installing packages (firebase + next.js)...
-echo  This takes 2-4 minutes on first run.
+echo  [1/3] Installing packages  (firebase + next.js)...
+echo        This takes 2-4 minutes the first time.
 echo.
 call npm install
 if errorlevel 1 (
-    echo.
-    echo  [ERROR] npm install failed!
-    echo  Try running: npm install --legacy-peer-deps
-    pause
-    exit /b 1
+    echo  [ERROR] npm install failed.
+    echo  Try: npm install --legacy-peer-deps
+    pause & exit /b 1
 )
 
 echo.
-echo  [2/3] Configuring environment...
+echo  [2/3] Configuring .env.local...
 if not exist ".env.local" (
     copy ".env.local.example" ".env.local" >nul
     echo  Created .env.local
     echo.
-    echo  ============================================
-    echo   ACTION REQUIRED: Add your TMDB API key
-    echo  ============================================
-    echo.
-    echo  1. Go to: https://www.themoviedb.org/settings/api
-    echo  2. Sign up FREE and create an API key
-    echo  3. In the file that opens, replace:
-    echo     your_tmdb_api_key_here
-    echo     with your actual key
-    echo  4. Save and close Notepad
-    echo.
-    echo  Firebase is already pre-configured - no changes needed!
+    echo  ┌─────────────────────────────────────────┐
+    echo  │  ACTION REQUIRED: Add your TMDB API key │
+    echo  │                                         │
+    echo  │  1. Visit: themoviedb.org/settings/api  │
+    echo  │  2. Sign up FREE and get your key       │
+    echo  │  3. Paste it in the Notepad that opens  │
+    echo  │  4. Save the file and close Notepad     │
+    echo  │                                         │
+    echo  │  Firebase is already pre-configured ✓   │
+    echo  └─────────────────────────────────────────┘
     echo.
     pause
     notepad ".env.local"
 ) else (
-    echo  .env.local already configured
+    echo  .env.local already exists - skipping.
 )
 
 echo.
-echo  [3/3] StartingFaynx Streamx...
+echo  [3/3] Starting FAYNX STREAMX...
 echo.
-echo  ============================================
-echo   Open your browser at: http://localhost:3000
-echo   Press Ctrl+C in this window to stop
-echo  ============================================
+echo  ╔══════════════════════════════════════════╗
+echo  ║  Open your browser at:                  ║
+echo  ║  http://localhost:3000                  ║
+echo  ║                                         ║
+echo  ║  Press Ctrl+C to stop the server        ║
+echo  ╚══════════════════════════════════════════╝
 echo.
 call npm run dev

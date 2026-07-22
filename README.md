@@ -1,127 +1,169 @@
-# 🎬Faynx Streamx — Netflix-Style Streaming Site
+# ⚡ FAYNX STREAMX
 
-Full-featured streaming platform built with **Next.js 14**, **Firebase Auth**, **TMDB API** & **nxsha.app embeds**.
-
----
-
-## ✨ Features
-
-| Feature | Details |
-|---|---|
-| 🔐 **Auth System** | Email/Password · Google · GitHub · Password Reset |
-| 👤 **User Profiles** | Display name, avatar, edit profile, join date |
-| 🔖 **Cloud Watchlist** | Saved to Firestore, synced across devices in real-time |
-| 🏠 **Home Page** | Auto-rotating hero banner + 9 content rows |
-| 🎬 **Movie Pages** | Full details, cast, crew, genres, budget, recommendations |
-| 📺 **TV Show Pages** | Seasons & episodes accordion, lazy-loaded per season |
-| ▶️ **Video Player** | Embedded via nxsha.app, prev/next episode nav |
-| 🔍 **Search** | Multi-search with filters, recent history |
-| 🎭 **Browse** | Movies & TV with filters + pagination |
-| 🎪 **Genre Browse** | Browse movies by genre from home |
-| 📱 **Responsive** | Mobile-first, works on all screen sizes |
+Premium 3D streaming platform — Next.js 14 · Firebase Auth · TMDB · 5 Embed Servers
 
 ---
 
 ## 🚀 Quick Start
 
-### Step 1 — Install dependencies
-```bash
-cdFaynx Streamx
+**Double-click `INSTALL.bat`** — sets up everything automatically.
+
+Or manually in PowerShell:
+```powershell
+cd StreamVault
 npm install
-```
-
-### Step 2 — Configure environment
-```bash
 copy .env.local.example .env.local
-notepad .env.local
+notepad .env.local          # paste your TMDB key
+npm run dev                 # open http://localhost:3000
 ```
 
-Only change the TMDB key — Firebase is pre-configured:
-```env
-NEXT_PUBLIC_TMDB_API_KEY=your_key_here   ← GET FREE KEY BELOW
-NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ  ← already set
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=faynx-streamx.firebaseapp.com           ← already set
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=faynx-streamx                            ← already set
-```
+---
 
-**Get free TMDB key:** https://www.themoviedb.org/settings/api
+## 🔑 Get Free TMDB Key (2 min)
 
-### Step 3 — Enable Firebase Auth providers
-Go to https://console.firebase.google.com → `faynx-streamx` project:
+1. Go to **https://www.themoviedb.org/settings/api**
+2. Sign up free → Create API key (v3 auth)
+3. Paste into `.env.local` as `NEXT_PUBLIC_TMDB_API_KEY`
+4. Restart server: `npm run dev`
+
+> Firebase is **already pre-configured** — no changes needed.
+
+---
+
+## 🔐 Enable Firebase Auth (one-time)
+
+**https://console.firebase.google.com** → project `faynx-streamx`:
+
 1. **Authentication → Sign-in method**
-2. Enable: **Email/Password**, **Google**, **GitHub**
-3. For GitHub: create OAuth app at https://github.com/settings/developers
-
-### Step 4 — Run
-```bash
-npm run dev
-```
-Open http://localhost:3000
+2. Enable: **Email/Password** ✅
+3. Enable: **Google** ✅
+4. Enable: **GitHub** ✅
+   - Create OAuth App at github.com/settings/developers
+   - Callback URL: `https://faynx-streamx.firebaseapp.com/__/auth/handler`
 
 ---
 
-## 📁 Project Structure
+## 🔧 Fix ECONNRESET Error
+
+If you see `fetch failed / ECONNRESET` in the console:
 
 ```
-src/
-├── app/
-│   ├── page.tsx                    # Home
-│   ├── layout.tsx                  # Root layout + footer
-│   ├── loading.tsx                 # Global loading state
-│   ├── error.tsx                   # Global error boundary
-│   ├── not-found.tsx               # 404 page
-│   ├── login/page.tsx              # Sign in
-│   ├── signup/page.tsx             # Create account
-│   ├── profile/page.tsx            # User profile
-│   ├── watchlist/page.tsx          # My watchlist
-│   ├── movie/[id]/page.tsx         # Movie details
-│   ├── tv/[id]/page.tsx            # TV show details
-│   ├── movies/page.tsx             # Browse movies
-│   ├── tv/page.tsx                 # Browse TV shows
-│   ├── search/page.tsx             # Search
-│   ├── watch/movie/[id]/           # Movie player
-│   ├── watch/tv/[id]/[s]/[e]/      # TV episode player
-│   └── api/tv/[id]/season/[s]/     # Season episodes API
-├── components/
-│   ├── Navbar.tsx                  # Top nav with auth menu
-│   ├── AuthPage.tsx                # Login/Signup unified component
-│   ├── HeroBanner.tsx              # Auto-scrolling hero
-│   ├── MediaRow.tsx                # Horizontal scroll rows
-│   ├── MediaCard.tsx               # Poster card with watchlist
-│   ├── BrowsePage.tsx              # Grid browse + pagination
-│   ├── GenreBrowse.tsx             # Genre grid
-│   ├── EmbedPlayer.tsx             # Video embed iframe
-│   ├── TVEpisodeNav.tsx            # Episode navigation
-│   ├── SeasonAccordion.tsx         # Season/episode accordion
-│   ├── WatchlistButton.tsx         # Auth-aware bookmark button
-│   ├── ProfileClient.tsx           # Profile page client
-│   └── SearchClient.tsx            # Search UI
-├── context/
-│   └── AuthContext.tsx             # Global auth + watchlist state
-├── lib/
-│   ├── firebase.ts                 # Firebase init + all auth/DB helpers
-│   └── tmdb.ts                     # TMDB API client
-├── hooks/
-│   └── useLocalStorage.ts          # Search history hook
-└── types/
-    └── index.ts                    # TypeScript types
+NEXT_PUBLIC_TMDB_API_KEY=your_tmdb_api_key_here   ← this is wrong
+NEXT_PUBLIC_TMDB_API_KEY=abc123xyz456              ← this is right
 ```
+
+Test your key: `https://api.themoviedb.org/3/movie/popular?api_key=YOUR_KEY`
+- ✅ JSON with movies → key works
+- ❌ `{"status_code":7}` → wrong key
 
 ---
 
-## 🔧 Tech Stack
-- **Next.js 14** (App Router, Server Components)
-- **TypeScript**
-- **Tailwind CSS** + Outfit font + Bebas Neue
-- **Firebase 10** (Auth + Firestore)
-- **TMDB API** (metadata, images)
-- **nxsha.app** (video embed player)
-- **lucide-react** (icons)
+## 📋 All Pages
+
+| Page | Route |
+|---|---|
+| Home | `/` |
+| Browse Movies | `/movies?filter=popular\|top_rated\|now_playing\|upcoming\|trending` |
+| Browse TV | `/tv?filter=popular\|top_rated\|on_air\|trending` |
+| Movie Detail | `/movie/[id]` |
+| TV Show + Seasons | `/tv/[id]` |
+| Movie Player | `/watch/movie/[id]` |
+| TV Episode Player | `/watch/tv/[id]/[season]/[episode]` |
+| Search | `/search?q=...` |
+| Sign In | `/login` |
+| Create Account | `/signup` |
+| My Watchlist | `/watchlist` |
+| My Profile | `/profile` |
+
+---
+
+## 🎮 Player Servers
+
+| Button | Server | Notes |
+|---|---|---|
+| S1 | VidSrc.to | Best quality — default |
+| S2 | VidSrc.me | Good backup |
+| S3 | 2Embed | Fast CDN |
+| S4 | MultiEmbed | Extra backup |
+| S5 | NXSha | Original source |
+
+Switch servers anytime with the **Switch Server** button.
+
+---
+
+## 🗂 Project Structure
+
+```
+StreamVault/
+├── INSTALL.bat              ← Double-click to setup
+├── .env.local.example       ← Copy to .env.local
+├── package.json
+├── src/
+│   ├── app/
+│   │   ├── page.tsx             Home
+│   │   ├── layout.tsx           Root layout + footer
+│   │   ├── loading.tsx          Spinner
+│   │   ├── error.tsx            Error boundary (shows TMDB key fix)
+│   │   ├── not-found.tsx        404
+│   │   ├── login/               Sign in
+│   │   ├── signup/              Create account
+│   │   ├── profile/             User profile
+│   │   ├── watchlist/           My watchlist
+│   │   ├── movie/[id]/          Movie details
+│   │   ├── tv/[id]/             TV show + seasons/episodes
+│   │   ├── movies/              Browse movies
+│   │   ├── tv/                  Browse TV
+│   │   ├── search/              Search
+│   │   ├── watch/movie/[id]/    5-server movie player
+│   │   ├── watch/tv/.../        5-server TV player + nav
+│   │   └── api/tv/.../          Season episodes API
+│   ├── components/
+│   │   ├── Navbar.tsx           Glassmorphism nav + auth
+│   │   ├── HeroBanner.tsx       3D auto-rotating hero
+│   │   ├── MediaRow.tsx         Horizontal glow rows
+│   │   ├── MediaCard.tsx        3D poster cards
+│   │   ├── EmbedPlayer.tsx      5-server player switcher
+│   │   ├── TVEpisodeNav.tsx     Season/episode navigation
+│   │   ├── SeasonAccordion.tsx  Expandable episode lists
+│   │   ├── WatchlistButton.tsx  Auth-aware bookmark
+│   │   ├── BrowsePage.tsx       Grid browse + pagination
+│   │   ├── GenreBrowse.tsx      Genre grid with emojis
+│   │   ├── SearchClient.tsx     Search + history
+│   │   └── AuthPage.tsx         Login/signup + OAuth
+│   ├── context/
+│   │   └── AuthContext.tsx      Global auth + Firestore watchlist
+│   ├── lib/
+│   │   ├── firebase.ts          Firebase init + auth helpers
+│   │   └── tmdb.ts              TMDB API client
+│   ├── hooks/
+│   │   └── useSearchHistory.ts  localStorage search history
+│   └── types/
+│       └── index.ts             TypeScript types
+└── public/
+    └── ph*.png                  Placeholder images
+```
 
 ---
 
 ## 🌐 Deploy to Vercel
+
 ```bash
 npx vercel
 ```
-Add env vars in Vercel dashboard → Project → Settings → Environment Variables.
+Add env vars in Vercel Dashboard → Project → Settings → Environment Variables.
+
+---
+
+## 🛠 Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js 14 | App Router, Server Components, API routes |
+| TypeScript | Type safety |
+| Tailwind CSS | Utility styling |
+| Orbitron font | Display/headings |
+| Inter font | Body text |
+| Firebase 10 | Auth (Email, Google, GitHub) + Firestore |
+| TMDB API | Movie/TV metadata, images, search |
+| 5 Embed Sources | VidSrc, 2Embed, MultiEmbed, NXSha |
+| lucide-react | Icons |

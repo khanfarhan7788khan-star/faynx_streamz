@@ -2,268 +2,240 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Mail, Lock, User, AlertCircle, Chrome, Github, ArrowRight, Flame } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, AlertCircle, ArrowRight, Zap, Github, Sparkles } from "lucide-react";
 import { signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword } from "@/lib/firebase";
 
-interface Props { mode: "login" | "signup"; }
+const ERRS: Record<string, string> = {
+  "auth/email-already-in-use": "This email is already registered.",
+  "auth/wrong-password": "Incorrect password.",
+  "auth/user-not-found": "No account found with this email.",
+  "auth/weak-password": "Password must be at least 6 characters.",
+  "auth/invalid-email": "Invalid email address.",
+  "auth/too-many-requests": "Too many attempts. Please wait.",
+  "auth/popup-closed-by-user": "Sign-in was cancelled.",
+  "auth/invalid-credential": "Invalid email or password.",
+};
 
-export default function AuthPage({ mode }: Props) {
+export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
   const router = useRouter();
   const [tab, setTab] = useState<"login"|"signup">(mode);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPwd, setShowPwd] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [resetMode, setResetMode] = useState(false);
+  const [name, setName] = useState(""); const [email, setEmail] = useState("");
+  const [pass, setPass] = useState(""); const [conf, setConf] = useState("");
+  const [showPw, setShowPw] = useState(false); const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [reset, setReset] = useState(false);
+  const clear = () => { setErr(""); setOk(""); };
+  const friendly = (code: string) => ERRS[code] || "Something went wrong. Please try again.";
 
-  const clearMessages = () => { setError(""); setSuccess(""); };
-
-  const friendlyError = (code: string) => {
-    const map: Record<string,string> = {
-      "auth/email-already-in-use": "This email is already registered. Try signing in.",
-      "auth/wrong-password": "Incorrect password. Please try again.",
-      "auth/user-not-found": "No account found with this email.",
-      "auth/weak-password": "Password must be at least 6 characters.",
-      "auth/invalid-email": "Please enter a valid email address.",
-      "auth/too-many-requests": "Too many attempts. Please wait a moment.",
-      "auth/popup-closed-by-user": "Sign-in was cancelled.",
-      "auth/network-request-failed": "Network error. Check your connection.",
-    };
-    return map[code] || "Something went wrong. Please try again.";
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    clearMessages();
-
-    if (resetMode) {
-      if (!email) { setError("Enter your email address."); return; }
-      setLoading(true);
-      try { await resetPassword(email); setSuccess("Password reset email sent! Check your inbox."); }
-      catch (err: any) { setError(friendlyError(err.code)); }
-      finally { setLoading(false); }
-      return;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); clear();
+    if (reset) {
+      if (!email) { setErr("Enter your email."); return; }
+      setBusy(true);
+      try { await resetPassword(email); setOk("Reset link sent! Check your inbox."); }
+      catch (ex: any) { setErr(friendly(ex.code)); }
+      finally { setBusy(false); } return;
     }
-
     if (tab === "signup") {
-      if (!name.trim()) { setError("Please enter your name."); return; }
-      if (password !== confirmPassword) { setError("Passwords don't match."); return; }
-      if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+      if (!name.trim()) { setErr("Enter your name."); return; }
+      if (pass !== conf) { setErr("Passwords don't match."); return; }
+      if (pass.length < 6) { setErr("Password must be at least 6 characters."); return; }
     }
-
-    setLoading(true);
+    setBusy(true);
     try {
-      if (tab === "signup") await signUpWithEmail(email, password, name.trim());
-      else await signInWithEmail(email, password);
+      if (tab === "signup") await signUpWithEmail(email, pass, name.trim());
+      else await signInWithEmail(email, pass);
       router.push("/");
-    } catch (err: any) {
-  console.error("Firebase Error:", err);
-  console.error("Code:", err.code);
-  console.error("Message:", err.message);
-
-  setError(`${err.code}: ${err.message}`);
-} finally {
-      setLoading(false);
-    }
+    } catch (ex: any) { setErr(friendly(ex.code)); }
+    finally { setBusy(false); }
   };
 
-  const handleGoogle = async () => {
-    clearMessages(); setLoading(true);
-    try { await signInWithGoogle(); router.push("/"); }
-    catch (err: any) { setError(friendlyError(err.code)); setLoading(false); }
-  };
-
-  const handleGithub = async () => {
-    clearMessages(); setLoading(true);
-    try { await signInWithGithub(); router.push("/"); }
-    catch (err: any) { setError(friendlyError(err.code)); setLoading(false); }
-  };
+  const google = async () => { clear(); setBusy(true); try { await signInWithGoogle(); router.push("/"); } catch (ex: any) { setErr(friendly(ex.code)); setBusy(false); } };
+  const github = async () => { clear(); setBusy(true); try { await signInWithGithub(); router.push("/"); } catch (ex: any) { setErr(friendly(ex.code)); setBusy(false); } };
 
   return (
-    <div className="min-h-screen flex noise-bg relative overflow-hidden">
-      {/* Background blobs */}
+    <div className="min-h-screen flex relative overflow-hidden" style={{ background: "#080808" }}>
+      {/* Background effects */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden grid-bg opacity-50" />
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-[#e50914] opacity-[0.07] rounded-full blur-[120px]"/>
-        <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-[#e50914] opacity-[0.05] rounded-full blur-[100px]"/>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#1a0000] opacity-[0.4] rounded-full blur-[80px]"/>
-        {/* Film grain grid lines */}
-        <div className="absolute inset-0" style={{backgroundImage:"linear-gradient(rgba(255,255,255,0.013) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.013) 1px,transparent 1px)", backgroundSize:"60px 60px"}}/>
+        <div style={{ position:"absolute", top:"-15%", left:"20%", width:"600px", height:"600px", background:"radial-gradient(circle,rgba(229,9,20,0.1) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
+        <div style={{ position:"absolute", bottom:"-15%", right:"10%", width:"400px", height:"400px", background:"radial-gradient(circle,rgba(255,107,53,0.06) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
       </div>
 
-      {/* Left panel - branding (desktop only) */}
-      <div className="hidden lg:flex flex-col justify-between w-[45%] p-12 relative z-10">
+      {/* Left branding */}
+      <div className="hidden lg:flex flex-col justify-between w-[44%] p-14 relative z-10">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[#e50914] rounded-lg flex items-center justify-center brand-glow">
-            <Flame size={20} className="text-white"/>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 30px rgba(229,9,20,0.5)" }}>
+            <Zap size={20} className="text-white" fill="white" />
           </div>
-          <span className="text-xl font-display tracking-[0.2em] text-white">STREAMVAULT</span>
+          <div>
+            <div className="font-['Orbitron'] text-base tracking-[0.2em] leading-tight"
+              style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
+              FAYNX
+            </div>
+            <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight">STREAMX</div>
+          </div>
         </Link>
 
         <div>
-          <div className="mb-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#e50914]/15 border border-[#e50914]/25 rounded-full text-[#ff6b6b] text-xs font-semibold mb-6">
-              <span className="w-1.5 h-1.5 bg-[#e50914] rounded-full animate-pulse"/>
-              FREE STREAMING
-            </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8"
+            style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.25)" }}>
+            <Sparkles size={12} style={{ color:"#ff4444" }} />
+            <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color:"#ff6b6b" }}>Premium Streaming</span>
           </div>
-          <h2 className="text-5xl font-display tracking-wider text-white leading-tight mb-4">
-            Unlimited<br/>Movies &amp;<br/>TV Shows
+          <h2 className="font-['Orbitron'] font-bold leading-[0.95] mb-6"
+            style={{ fontSize:"clamp(2.5rem,4vw,3.8rem)", letterSpacing:"0.04em" }}>
+            <span style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>UNLIMITED</span><br />
+            <span className="text-white">MOVIES &amp;</span><br />
+            <span style={{ color:"#ff6b35" }}>TV SHOWS</span>
           </h2>
-          <p className="text-gray-400 text-base leading-relaxed max-w-sm">
-            Stream thousands of titles instantly. Create your watchlist, track what you've seen, and discover new favorites.
+          <p className="text-gray-400 text-[15px] leading-relaxed max-w-sm">
+            Stream thousands of titles with HD quality across 17+ servers worldwide.
           </p>
-
-          {/* Feature list */}
-          <div className="mt-8 space-y-3">
-            {["HD streaming with embed player", "Personal watchlist synced to cloud", "Search & discover 1M+ titles", "Free — no subscription needed"].map(f=>(
+          <div className="mt-10 space-y-4">
+            {[
+              "17+ servers — switch anytime, never buffer",
+              "Multi-language audio — Hindi, Tamil, French & more",
+              "Cloud watchlist synced across all devices",
+              "Free account — no subscription required",
+            ].map(f => (
               <div key={f} className="flex items-center gap-3 text-sm text-gray-400">
-                <div className="w-4 h-4 rounded-full bg-[#e50914]/20 border border-[#e50914]/40 flex items-center justify-center flex-shrink-0">
-                  <div className="w-1.5 h-1.5 bg-[#e50914] rounded-full"/>
+                <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ background:"rgba(229,9,20,0.12)", border:"1px solid rgba(229,9,20,0.3)" }}>
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ background:"linear-gradient(135deg,#e50914,#ff6b35)" }} />
                 </div>
                 {f}
               </div>
             ))}
           </div>
         </div>
-
-        <p className="text-gray-700 text-xs">Content data provided by TMDB · © 2024Faynx Streamx</p>
+        <p className="text-gray-700 text-xs">© {new Date().getFullYear()} FAYNX STREAMX · Powered by TMDB</p>
       </div>
 
-      {/* Right panel - auth form */}
+      {/* Right form */}
       <div className="flex-1 flex items-center justify-center p-6 relative z-10">
-        <div className="w-full max-w-[400px] animate-slide-up">
+        <div className="w-full max-w-[420px]" style={{ animation:"slideUp 0.5s ease forwards" }}>
+          <style>{`@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}`}</style>
+
           {/* Mobile logo */}
-          <Link href="/" className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-8 h-8 bg-[#e50914] rounded-lg flex items-center justify-center"><Flame size={17} className="text-white"/></div>
-            <span className="text-lg font-display tracking-[0.2em] text-white">STREAMVAULT</span>
+          <Link href="/" className="flex items-center gap-2.5 mb-8 lg:hidden">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+              style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 20px rgba(229,9,20,0.4)" }}>
+              <Zap size={17} className="text-white" fill="white" />
+            </div>
+            <div>
+              <div className="font-['Orbitron'] text-sm tracking-[0.2em] leading-tight"
+                style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>FAYNX</div>
+              <div className="font-['Orbitron'] text-[9px] tracking-[0.22em] text-gray-500 leading-tight">STREAMX</div>
+            </div>
           </Link>
 
           {/* Card */}
-          <div className="glass rounded-2xl p-8">
+          <div className="rounded-3xl p-8"
+            style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.18)", backdropFilter:"blur(24px)", boxShadow:"0 0 80px rgba(229,9,20,0.06)" }}>
             {/* Tabs */}
-            {!resetMode && (
-              <div className="flex bg-white/5 rounded-xl p-1 mb-7">
-                {(["login","signup"] as const).map(t=>(
-                  <button key={t} onClick={()=>{ setTab(t); clearMessages(); }}
-                    className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${tab===t?"bg-[#e50914] text-white shadow-lg":"text-gray-400 hover:text-white"}`}>
-                    {t==="login"?"Sign In":"Create Account"}
+            {!reset && (
+              <div className="flex p-1 rounded-2xl mb-7"
+                style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
+                {(["login","signup"] as const).map(t => (
+                  <button key={t} onClick={() => { setTab(t); clear(); }}
+                    className="flex-1 py-2.5 text-sm font-bold rounded-xl transition-all"
+                    style={{
+                      background: tab===t ? "linear-gradient(135deg,#e50914,#c50812)" : "transparent",
+                      color: tab===t ? "#fff" : "rgba(255,255,255,0.35)",
+                      boxShadow: tab===t ? "0 0 20px rgba(229,9,20,0.4)" : "none",
+                    }}>
+                    {t==="login" ? "Sign In" : "Create Account"}
                   </button>
                 ))}
               </div>
             )}
 
-            {resetMode ? (
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-white mb-1">Reset Password</h2>
-                <p className="text-gray-400 text-sm">Enter your email and we'll send a reset link.</p>
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-white mb-1">
+                {reset ? "Reset Password" : tab==="login" ? "Welcome Back" : "Join FAYNX STREAMX"}
+              </h2>
+              <p className="text-gray-500 text-sm">
+                {reset ? "We'll send a reset link to your email." : tab==="login" ? "Sign in to your account" : "Create your free account today"}
+              </p>
+            </div>
+
+            {err && (
+              <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl text-sm mb-5"
+                style={{ background:"rgba(229,9,20,0.08)", border:"1px solid rgba(229,9,20,0.25)", color:"#f87171" }}>
+                <AlertCircle size={15} className="flex-shrink-0 mt-0.5" />{err}
               </div>
-            ) : (
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-white mb-1">{tab==="login"?"Welcome back":"JoinFaynx Streamx"}</h2>
-                <p className="text-gray-400 text-sm">{tab==="login"?"Sign in to your account":"Create your free account today"}</p>
+            )}
+            {ok && (
+              <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm mb-5"
+                style={{ background:"rgba(34,197,94,0.08)", border:"1px solid rgba(34,197,94,0.25)", color:"#4ade80" }}>
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background:"rgba(34,197,94,0.4)" }} />{ok}
               </div>
             )}
 
-            {/* Error / success */}
-            {error && (
-              <div className="flex items-start gap-2.5 bg-red-900/25 border border-red-500/30 text-red-300 px-4 py-3 rounded-xl text-sm mb-5">
-                <AlertCircle size={16} className="flex-shrink-0 mt-0.5"/>
-                <span>{error}</span>
-              </div>
-            )}
-            {success && (
-              <div className="flex items-center gap-2.5 bg-green-900/25 border border-green-500/30 text-green-300 px-4 py-3 rounded-xl text-sm mb-5">
-                <div className="w-4 h-4 rounded-full bg-green-500/30 flex items-center justify-center flex-shrink-0"><div className="w-1.5 h-1.5 bg-green-400 rounded-full"/></div>
-                {success}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {!resetMode && tab==="signup" && (
+            <form onSubmit={submit} className="space-y-3.5">
+              {!reset && tab==="signup" && (
                 <div className="relative">
-                  <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
-                  <input type="text" value={name} onChange={e=>setName(e.target.value)}
-                    placeholder="Your name" required disabled={loading}
-                    className="input-field pl-10"/>
+                  <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                  <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" required disabled={busy} className="sv-input pl-10" />
                 </div>
               )}
               <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
-                <input type="email" value={email} onChange={e=>setEmail(e.target.value)}
-                  placeholder="Email address" required disabled={loading}
-                  className="input-field pl-10"/>
+                <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" required disabled={busy} className="sv-input pl-10" />
               </div>
-              {!resetMode && (
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
-                  <input type={showPwd?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)}
-                    placeholder={tab==="signup"?"Create password (min 6 chars)":"Password"} required disabled={loading}
-                    className="input-field pl-10 pr-10"/>
-                  <button type="button" onClick={()=>setShowPwd(v=>!v)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
-                    {showPwd?<EyeOff size={16}/>:<Eye size={16}/>}
-                  </button>
-                </div>
-              )}
-              {!resetMode && tab==="signup" && (
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
-                  <input type={showPwd?"text":"password"} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}
-                    placeholder="Confirm password" required disabled={loading}
-                    className="input-field pl-10"/>
-                </div>
-              )}
-
-              {tab==="login" && !resetMode && (
-                <div className="flex justify-end">
-                  <button type="button" onClick={()=>{ setResetMode(true); clearMessages(); }}
-                    className="text-xs text-gray-400 hover:text-[#e50914] transition-colors">
-                    Forgot password?
-                  </button>
-                </div>
+              {!reset && (
+                <>
+                  <div className="relative">
+                    <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                    <input type={showPw?"text":"password"} value={pass} onChange={e=>setPass(e.target.value)}
+                      placeholder={tab==="signup"?"Password (min 6 chars)":"Password"} required disabled={busy} className="sv-input pl-10 pr-10" />
+                    <button type="button" onClick={()=>setShowPw(v=>!v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
+                      {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+                  {tab==="signup" && (
+                    <div className="relative">
+                      <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                      <input type={showPw?"text":"password"} value={conf} onChange={e=>setConf(e.target.value)} placeholder="Confirm password" required disabled={busy} className="sv-input pl-10" />
+                    </div>
+                  )}
+                  {tab==="login" && (
+                    <div className="flex justify-end -mt-1">
+                      <button type="button" onClick={()=>{ setReset(true); clear(); }} className="text-xs text-gray-500 hover:text-red-400 transition-colors">Forgot password?</button>
+                    </div>
+                  )}
+                </>
               )}
 
-              <button type="submit" disabled={loading}
-                className="btn-brand w-full flex items-center justify-center gap-2 mt-2">
-                {loading ? (
-                  <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>Processing…</>
-                ) : (
-                  <>{resetMode?"Send Reset Email":tab==="login"?"Sign In":"Create Account"}<ArrowRight size={16}/></>
-                )}
+              <button type="submit" disabled={busy} className="btn-primary w-full mt-1">
+                {busy
+                  ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Processing…</>
+                  : <>{reset ? "Send Reset Email" : tab==="login" ? "Sign In" : "Create Account"}<ArrowRight size={15} /></>}
               </button>
-
-              {resetMode && (
-                <button type="button" onClick={()=>{ setResetMode(false); clearMessages(); }}
-                  className="w-full text-center text-sm text-gray-400 hover:text-white transition-colors py-1">
-                  ← Back to sign in
-                </button>
-              )}
+              {reset && <button type="button" onClick={()=>{ setReset(false); clear(); }} className="w-full text-center text-sm text-gray-500 hover:text-white transition-colors py-1">← Back to sign in</button>}
             </form>
 
-            {!resetMode && (
+            {!reset && (
               <>
-                <div className="divider my-5 text-gray-600 text-xs">OR CONTINUE WITH</div>
+                <div className="divider my-5">OR CONTINUE WITH</div>
                 <div className="grid grid-cols-2 gap-3">
-                  <button onClick={handleGoogle} disabled={loading}
-                    className="flex items-center justify-center gap-2 py-2.5 bg-white/6 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white text-sm font-medium rounded-xl transition-all disabled:opacity-40">
-                    <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                    Google
-                  </button>
-                  <button onClick={handleGithub} disabled={loading}
-                    className="flex items-center justify-center gap-2 py-2.5 bg-white/6 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white text-sm font-medium rounded-xl transition-all disabled:opacity-40">
-                    <Github size={16}/>GitHub
-                  </button>
+                  {[
+                    { label:"Google", fn:google, icon:<svg width="15" height="15" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> },
+                    { label:"GitHub", fn:github, icon:<Github size={15} /> },
+                  ].map(btn => (
+                    <button key={btn.label} onClick={btn.fn} disabled={busy}
+                      className="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white rounded-xl transition-all disabled:opacity-40"
+                      style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)" }}>
+                      {btn.icon}{btn.label}
+                    </button>
+                  ))}
                 </div>
-
-                <p className="text-center text-sm text-gray-500 mt-5">
-                  {tab==="login"?"Don't have an account? ":"Already have an account? "}
-                  <button onClick={()=>{ setTab(tab==="login"?"signup":"login"); clearMessages(); }}
-                    className="text-[#e50914] hover:text-[#ff6b6b] font-semibold transition-colors">
-                    {tab==="login"?"Sign up free":"Sign in"}
+                <p className="text-center text-sm text-gray-600 mt-6">
+                  {tab==="login" ? "Don't have an account? " : "Already have an account? "}
+                  <button onClick={()=>{ setTab(tab==="login"?"signup":"login"); clear(); }}
+                    className="font-bold transition-colors" style={{ color:"#ff4444" }}>
+                    {tab==="login" ? "Sign up free" : "Sign in"}
                   </button>
                 </p>
               </>

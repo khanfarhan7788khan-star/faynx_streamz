@@ -4,24 +4,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        brand: { 400:"#ff6b6b", 500:"#ff2020", 600:"#e50914", 700:"#c81505", 900:"rgba(229,9,20,0.15)" },
-        dark: { 500:"#222", 600:"#1a1a1a", 700:"#141414", 800:"#0d0d0d", 900:"#060606" }
+        brand: { 400:"#ff6b6b", 500:"#ff2020", 600:"#e50914", 700:"#c50812" },
+        dark:  { 500:"#222", 600:"#1a1a1a", 700:"#161616", 800:"#0e0e0e", 900:"#080808" },
       },
       fontFamily: {
-        display: ["'Bebas Neue'", "sans-serif"],
-        body: ["'Outfit'", "sans-serif"],
+        display: ["'Orbitron'", "sans-serif"],
+        body:    ["'Inter'", "sans-serif"],
       },
       animation: {
-        "fade-in": "fadeIn 0.4s ease-out forwards",
-        "slide-up": "slideUp 0.4s ease-out forwards",
-        "scale-in": "scaleIn 0.3s ease-out forwards",
-        "pulse-brand": "pulseBrand 2s ease-in-out infinite",
+        "fade-in":  "fadeIn .4s ease forwards",
+        "slide-up": "slideUp .5s ease forwards",
+        "scale-in": "scaleIn .3s ease forwards",
       },
       keyframes: {
-        fadeIn: { "0%":{ opacity:"0" }, "100%":{ opacity:"1" } },
-        slideUp: { "0%":{ opacity:"0", transform:"translateY(16px)" }, "100%":{ opacity:"1", transform:"translateY(0)" } },
+        fadeIn:  { "0%":{ opacity:"0" }, "100%":{ opacity:"1" } },
+        slideUp: { "0%":{ opacity:"0", transform:"translateY(18px)" }, "100%":{ opacity:"1", transform:"translateY(0)" } },
         scaleIn: { "0%":{ opacity:"0", transform:"scale(0.95)" }, "100%":{ opacity:"1", transform:"scale(1)" } },
-        pulseBrand: { "0%,100%":{ boxShadow:"0 0 20px rgba(229,9,20,0.3)" }, "50%":{ boxShadow:"0 0 40px rgba(229,9,20,0.6)" } },
       },
     }
   },

@@ -1,79 +1,35 @@
 "use client";
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
-import {
-  auth, db, onAuthStateChanged, addToWatchlist, removeFromWatchlist,
-  getUserWatchlist, type User, type WatchlistItemFS,
-} from "@/lib/firebase";
+import { createContext,useContext,useState,useEffect,useCallback,type ReactNode } from "react";
+import { doc } from "firebase/firestore";
+import { auth,db,onAuthStateChanged,onSnapshot,addToWatchlist,removeFromWatchlist,getWatchlist,type User } from "@/lib/firebase";
+import type { WatchlistItem,MediaType } from "@/types";
 
-interface AuthContextType {
-  user: User | null;
-  loading: boolean;
-  watchlist: WatchlistItemFS[];
-  toggleWatchlist: (item: Omit<WatchlistItemFS, "addedAt">) => Promise<boolean>;
-  isInWatchlist: (id: number, mediaType: string) => boolean;
-}
+interface Ctx { user:User|null;loading:boolean;watchlist:WatchlistItem[];toggleWatchlist:(item:Omit<WatchlistItem,"addedAt">)=>Promise<void>;isInWatchlist:(id:number,mt:MediaType)=>boolean; }
+const Ctx=createContext<Ctx>({user:null,loading:true,watchlist:[],toggleWatchlist:async()=>{},isInWatchlist:()=>false});
 
-const AuthContext = createContext<AuthContextType>({
-  user: null, loading: true, watchlist: [],
-  toggleWatchlist: async () => false,
-  isInWatchlist: () => false,
-});
+export function AuthProvider({children}:{children:ReactNode}) {
+  const [user,setUser]=useState<User|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [watchlist,setWL]=useState<WatchlistItem[]>([]);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [watchlist, setWatchlist] = useState<WatchlistItemFS[]>([]);
-
-  useEffect(() => {
-    let unsubFS: (() => void) | undefined;
-
-    const unsubAuth = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      setLoading(false);
-      if (unsubFS) { unsubFS(); unsubFS = undefined; }
-
-      if (u) {
-        // Initial load
-        try {
-          const wl = await getUserWatchlist(u.uid);
-          setWatchlist(wl);
-        } catch { setWatchlist([]); }
-
-        // Real-time sync
-        try {
-          unsubFS = onSnapshot(doc(db, "users", u.uid), (snap) => {
-            if (snap.exists()) setWatchlist(snap.data().watchlist || []);
-          }, () => {}); // silent error
-        } catch {}
-      } else {
-        setWatchlist([]);
-      }
+  useEffect(()=>{
+    let unsubFS:()=>void;
+    const unsubAuth=onAuthStateChanged(auth,async u=>{
+      setUser(u); setLoading(false);
+      if(unsubFS) unsubFS();
+      if(u){ try{setWL(await getWatchlist(u.uid));}catch{} try{unsubFS=onSnapshot(doc(db,"users",u.uid),snap=>{if(snap.exists())setWL(snap.data().watchlist||[]);},()=>{});}catch{} }
+      else setWL([]);
     });
+    return()=>{unsubAuth();if(unsubFS)unsubFS();};
+  },[]);
 
-    return () => { unsubAuth(); if (unsubFS) unsubFS(); };
-  }, []);
+  const toggleWatchlist=useCallback(async(item:Omit<WatchlistItem,"addedAt">)=>{
+    if(!user)return;
+    const has=watchlist.some(w=>w.id===item.id&&w.mediaType===item.mediaType);
+    try{if(has)await removeFromWatchlist(user.uid,item.id,item.mediaType);else await addToWatchlist(user.uid,item);}catch{}
+  },[user,watchlist]);
 
-  const toggleWatchlist = useCallback(async (item: Omit<WatchlistItemFS, "addedAt">) => {
-    if (!user) return false;
-    const exists = watchlist.some(w => w.id === item.id && w.mediaType === item.mediaType);
-    try {
-      if (exists) await removeFromWatchlist(user.uid, item.id, item.mediaType);
-      else await addToWatchlist(user.uid, item);
-    } catch (e) { console.error("Watchlist error:", e); }
-    return true;
-  }, [user, watchlist]);
-
-  const isInWatchlist = useCallback(
-    (id: number, mediaType: string) => watchlist.some(w => w.id === id && w.mediaType === mediaType),
-    [watchlist]
-  );
-
-  return (
-    <AuthContext.Provider value={{ user, loading, watchlist, toggleWatchlist, isInWatchlist }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const isInWatchlist=useCallback((id:number,mt:MediaType)=>watchlist.some(w=>w.id===id&&w.mediaType===mt),[watchlist]);
+  return <Ctx.Provider value={{user,loading,watchlist,toggleWatchlist,isInWatchlist}}>{children}</Ctx.Provider>;
 }
-
-export const useAuthContext = () => useContext(AuthContext);
+export const useAuth=()=>useContext(Ctx);

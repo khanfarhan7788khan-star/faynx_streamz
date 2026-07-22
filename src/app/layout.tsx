@@ -1,58 +1,58 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
+import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: { default: "StreamVault", template: "%s –Faynx Streamx" },
-  description: "Stream thousands of movies and TV shows free.",
+  title: { default: "FAYNX STREAMX", template: "%s | FAYNX STREAMX" },
+  description: "Premium streaming platform. Watch movies and TV shows in HD.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
+      <body style={{ background: "#080808" }}>
         <AuthProvider>
-          <Navbar />
-          <main>{children}</main>
-          <footer className="border-t border-white/5 mt-20 py-12 px-6" style={{background:"#0a0a0a"}}>
-            <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
-                <div>
-                  <h4 className="text-white font-semibold mb-3 text-sm">Browse</h4>
-                  <ul className="space-y-2 text-sm text-gray-600">
-                    {[["Home","/"],["Movies","/movies"],["TV Shows","/tv"],["Search","/search"],["Watchlist","/watchlist"]].map(([l,h])=>(
-                      <li key={h}><a href={h} className="hover:text-white transition-colors">{l}</a></li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="text-white font-semibold mb-3 text-sm">Movies</h4>
-                  <ul className="space-y-2 text-sm text-gray-600">
-                    {[["Popular","/movies?filter=popular"],["Top Rated","/movies?filter=top_rated"],["Now Playing","/movies?filter=now_playing"],["Upcoming","/movies?filter=upcoming"]].map(([l,h])=>(
-                      <li key={h}><a href={h} className="hover:text-white transition-colors">{l}</a></li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="text-white font-semibold mb-3 text-sm">TV Shows</h4>
-                  <ul className="space-y-2 text-sm text-gray-600">
-                    {[["Popular","/tv?filter=popular"],["Top Rated","/tv?filter=top_rated"],["On Air","/tv?filter=on_air"],["Trending","/tv?filter=trending"]].map(([l,h])=>(
-                      <li key={h}><a href={h} className="hover:text-white transition-colors">{l}</a></li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="text-white font-semibold mb-3 text-sm">StreamVault</h4>
-                  <p className="text-sm text-gray-700 leading-relaxed">Free streaming platform. Powered by TMDB &amp; Firebase.</p>
-                </div>
-              </div>
-              <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <span className="text-2xl font-display tracking-[0.2em] text-white">STREAMVAULT</span>
-                <p className="text-xs text-gray-700">© {new Date().getFullYear()}Faynx Streamx · Data by TMDB</p>
-              </div>
+          <div className="relative min-h-screen">
+            {/* Global ambient */}
+            <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
+              <div style={{ position:"absolute", top:"-20%", left:"30%", width:"60vw", height:"60vw", background:"radial-gradient(circle,rgba(229,9,20,0.04) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
+              <div style={{ position:"absolute", bottom:"-10%", right:"10%", width:"40vw", height:"40vw", background:"radial-gradient(circle,rgba(255,107,53,0.03) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
             </div>
-          </footer>
+            <Navbar />
+            <main className="relative" style={{ zIndex: 1 }}>{children}</main>
+            {/* Footer */}
+            <footer className="relative mt-24 py-16 px-6" style={{ background:"rgba(10,10,10,0.98)", borderTop:"1px solid rgba(229,9,20,0.1)", zIndex: 1 }}>
+              <div className="max-w-7xl mx-auto">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+                  {[
+                    { h:"Navigate",  links:[["Home","/"],["Movies","/movies"],["TV Shows","/tv"],["Search","/search"],["Watchlist","/watchlist"]] },
+                    { h:"Movies",    links:[["Popular","/movies?filter=popular"],["Top Rated","/movies?filter=top_rated"],["Now Playing","/movies?filter=now_playing"],["Upcoming","/movies?filter=upcoming"]] },
+                    { h:"TV Shows",  links:[["Popular","/tv?filter=popular"],["Top Rated","/tv?filter=top_rated"],["On Air","/tv?filter=on_air"],["Trending","/tv?filter=trending"]] },
+                    { h:"Account",   links:[["Sign In","/login"],["Sign Up","/signup"],["Profile","/profile"],["Watchlist","/watchlist"]] },
+                  ].map(col => (
+                    <div key={col.h}>
+                      <p className="text-[10px] font-bold uppercase tracking-widest mb-4" style={{ color:"rgba(229,9,20,0.7)" }}>{col.h}</p>
+                      <ul className="space-y-2.5">{col.links.map(([l,h]) => <li key={h}><a href={h} className="text-sm text-gray-600 hover:text-white transition-colors">{l}</a></li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4" style={{ borderTop:"1px solid rgba(229,9,20,0.08)" }}>
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+                      style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 16px rgba(229,9,20,0.4)" }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <div>
+                      <div className="font-['Orbitron'] text-sm tracking-[0.18em]" style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>FAYNX STREAMX</div>
+                      <div className="text-[10px] text-gray-700 mt-0.5">Premium streaming experience</div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-700">© {new Date().getFullYear()} FAYNX STREAMX · Powered by TMDB &amp; Firebase</p>
+                </div>
+              </div>
+            </footer>
+          </div>
         </AuthProvider>
       </body>
     </html>

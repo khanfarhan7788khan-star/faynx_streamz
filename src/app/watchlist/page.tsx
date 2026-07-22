@@ -1,39 +1,37 @@
 "use client";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { BookmarkX, Play, BookmarkPlus, LogIn } from "lucide-react";
-import { useAuthContext } from "@/context/AuthContext";
+import { BookmarkX, Play, BookmarkPlus, LogIn, Zap } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { removeFromWatchlist } from "@/lib/firebase";
 import { posterUrl } from "@/lib/tmdb";
 
 export default function WatchlistPage() {
-  const { user, loading, watchlist } = useAuthContext();
-  const router = useRouter();
-
-  const handleRemove = async (id: number, mediaType: string) => {
-    if (!user) return;
-    await removeFromWatchlist(user.uid, id, mediaType);
-  };
+  const { user, loading, watchlist } = useAuth();
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center pt-16">
-      <div className="w-10 h-10 border-2 border-[#e50914]/30 border-t-[#e50914] rounded-full animate-spin"/>
+      <div className="w-12 h-12 rounded-full border-2 border-t-2 animate-spin"
+        style={{ borderColor:"rgba(229,9,20,0.15)", borderTopColor:"#e50914" }} />
     </div>
   );
 
   if (!user) return (
     <div className="min-h-screen flex items-center justify-center pt-16 px-6">
       <div className="text-center max-w-sm">
-        <div className="w-16 h-16 bg-[#e50914]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <BookmarkPlus size={30} className="text-[#e50914]"/>
+        <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"
+          style={{ background:"rgba(229,9,20,0.08)", border:"1px solid rgba(229,9,20,0.2)", boxShadow:"0 0 40px rgba(229,9,20,0.06)" }}>
+          <BookmarkPlus size={32} style={{ color:"rgba(229,9,20,0.7)" }} />
         </div>
-        <h1 className="text-2xl font-bold text-white mb-2">Sign In to View Watchlist</h1>
-        <p className="text-gray-400 text-sm mb-6">Create an account to save movies and TV shows to your personal watchlist.</p>
+        <h1 className="font-['Orbitron'] text-xl tracking-widest mb-3"
+          style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
+          SIGN IN TO VIEW
+        </h1>
+        <p className="text-gray-500 text-sm mb-8 leading-relaxed">Create a free account to save movies and shows to your personal watchlist.</p>
         <div className="flex gap-3 justify-center">
-          <Link href="/login" className="flex items-center gap-2 px-6 py-3 bg-[#e50914] hover:bg-[#ff2020] text-white rounded-xl font-semibold transition-colors"><LogIn size={16}/>Sign In</Link>
-          <Link href="/signup" className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold transition-colors">Sign Up Free</Link>
+          <Link href="/login" className="btn-primary"><LogIn size={15}/>Sign In</Link>
+          <Link href="/signup" className="btn-ghost">Sign Up Free</Link>
         </div>
       </div>
     </div>
@@ -41,42 +39,56 @@ export default function WatchlistPage() {
 
   return (
     <div className="min-h-screen pt-20 pb-16 max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-display tracking-wider text-white">My Watchlist</h1>
-        <p className="text-gray-500 mt-1 text-sm">{watchlist.length} title{watchlist.length!==1?"s":""} saved</p>
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-1 h-7 rounded-full" style={{ background:"linear-gradient(to bottom,#e50914,#ff6b35)" }} />
+        <div>
+          <h1 className="font-['Orbitron'] font-bold text-2xl tracking-wide"
+            style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
+            MY WATCHLIST
+          </h1>
+          <p className="text-gray-600 text-sm mt-0.5">{watchlist.length} title{watchlist.length!==1?"s":""} saved</p>
+        </div>
       </div>
 
       {watchlist.length === 0 ? (
         <div className="text-center py-24">
-          <BookmarkPlus size={52} className="text-gray-700 mx-auto mb-5"/>
-          <h2 className="text-xl font-bold text-gray-400 mb-2">Nothing saved yet</h2>
-          <p className="text-gray-600 text-sm mb-8">Browse movies and shows and click the bookmark icon to save them here.</p>
+          <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"
+            style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
+            <BookmarkPlus size={32} style={{ color:"rgba(229,9,20,0.4)" }} />
+          </div>
+          <h2 className="font-['Orbitron'] text-lg tracking-widest text-gray-400 mb-2">NOTHING SAVED YET</h2>
+          <p className="text-gray-600 text-sm mb-8">Browse movies and shows and click the bookmark to save.</p>
           <div className="flex gap-3 justify-center">
-            <Link href="/movies" className="px-5 py-2.5 bg-[#e50914] hover:bg-[#ff2020] text-white rounded-xl text-sm font-semibold transition-colors">Browse Movies</Link>
-            <Link href="/tv" className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-semibold transition-colors">Browse TV</Link>
+            <Link href="/movies" className="btn-primary">Browse Movies</Link>
+            <Link href="/tv" className="btn-ghost">Browse TV</Link>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3">
-          {[...watchlist].sort((a,b)=>b.addedAt-a.addedAt).map(item=>(
+          {[...watchlist].sort((a,b) => b.addedAt-a.addedAt).map(item => (
             <div key={`${item.id}-${item.mediaType}`} className="group relative">
               <Link href={`/${item.mediaType}/${item.id}`}>
-                <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[#1a1a1a] mb-2 shadow-lg">
-                  <Image src={posterUrl(item.posterPath)} alt={item.title} fill className="object-cover transition-transform duration-300 group-hover:scale-105" unoptimized/>
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                    <div className="w-10 h-10 rounded-full bg-[#e50914] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                      <Play size={16} fill="white" className="ml-0.5"/>
+                <div className="relative aspect-[2/3] rounded-xl overflow-hidden mb-2 shadow-lg media-card"
+                  style={{ background:"#161616", border:"1px solid rgba(229,9,20,0.08)" }}>
+                  <Image src={posterUrl(item.posterPath)} alt={item.title} fill
+                    className="object-cover transition-transform duration-400 group-hover:scale-105" unoptimized />
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                    style={{ background:"rgba(8,8,8,0.55)" }}>
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-xl"
+                      style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 20px rgba(229,9,20,0.6)" }}>
+                      <Play size={15} fill="white" className="ml-0.5" />
                     </div>
                   </div>
-                  <div className={`absolute top-2 right-2 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-sm ${item.mediaType==="movie"?"bg-[#e50914]/90":"bg-blue-600/90"} text-white`}>
-                    {item.mediaType==="movie"?"Film":"TV"}
+                  <div className={`absolute top-2 right-2 badge ${item.mediaType==="movie"?"badge-brand":"badge-blue"}`}>
+                    {item.mediaType==="movie" ? "Film" : "TV"}
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm font-medium text-gray-300 group-hover:text-white transition-colors line-clamp-2 leading-tight">{item.title}</p>
+                <p className="text-[12px] sm:text-[13px] font-semibold text-gray-400 group-hover:text-white transition-colors lc2 leading-tight">{item.title}</p>
               </Link>
-              <button onClick={()=>handleRemove(item.id, item.mediaType)}
-                className="absolute top-2 left-2 p-1.5 bg-black/80 rounded-full text-gray-400 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
-                <BookmarkX size={14}/>
+              <button onClick={() => user && removeFromWatchlist(user.uid, item.id, item.mediaType)}
+                className="absolute top-2 left-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                style={{ background:"rgba(8,8,8,0.85)", border:"1px solid rgba(229,9,20,0.3)" }}>
+                <BookmarkX size={13} style={{ color:"#ff4444" }} />
               </button>
             </div>
           ))}
