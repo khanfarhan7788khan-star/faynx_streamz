@@ -63,7 +63,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
 
       {/* Left branding */}
       <div className="hidden lg:flex flex-col justify-between w-[44%] p-14 relative z-10">
-        <Link href="/" className="flex items-center gap-3">
+        {/* <Link href="/" className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 30px rgba(229,9,20,0.5)" }}>
             <Zap size={20} className="text-white" fill="white" />
@@ -75,7 +75,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             </div>
             <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight">STREAMX</div>
           </div>
-        </Link>
+        </Link> */}
 
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8"
@@ -189,7 +189,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
                   <div className="relative">
                     <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
                     <input type={showPw?"text":"password"} value={pass} onChange={e=>setPass(e.target.value)}
-                      placeholder={tab==="signup"?"Password (min 6 chars)":"Password"} required disabled={busy} className="sv-input pl-10 pr-10" />
+                      placeholder={tab==="signup"?"Password (min 6 chars)":"Password"} required disabled={busy} className="sv-input pl-22 pr-10 " />
                     <button type="button" onClick={()=>setShowPw(v=>!v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
                       {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>

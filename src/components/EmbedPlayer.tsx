@@ -5,6 +5,9 @@ import { AlertCircle, RefreshCw, ChevronDown, ExternalLink, Server, Zap, Setting
 // ── Correct embed-only URLs (NO full website, just the player) ───────────────
 const SERVERS = [
   // Primary English servers
+  { id:"nxshaspace", name:"NXSha Pro",   flag:"🇺🇸", lang:"EN", hot:true,
+    movie:(id:number)=>`https://nxsha.space/embed/movie/${id}`,
+    tv:(id:number,s:number,e:number)=>`https://nxsha.space/embed/tv/${id}/${s}/${e}` },
   { id:"vidsrc",     name:"VidSrc",      flag:"🇺🇸", lang:"EN", hot:true,
     movie:(id:number)=>`https://vidsrc.to/embed/movie/${id}`,
     tv:(id:number,s:number,e:number)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}` },
@@ -98,7 +101,7 @@ const LANG_TABS = [
 interface Props { tmdbId:number; mediaType:"movie"|"tv"; season?:number; episode?:number; title:string; }
 
 export default function EmbedPlayer({ tmdbId, mediaType, season=1, episode=1, title }:Props) {
-  const [serverId, setServerId] = useState("vidsrc");
+  const [serverId, setServerId] = useState("nxshaspace");
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(false);
   const [panel, setPanel]       = useState<"none"|"server"|"settings">("none");
@@ -366,7 +369,7 @@ export default function EmbedPlayer({ tmdbId, mediaType, season=1, episode=1, ti
         <iframe
           key={`${key}-${serverId}-${season}-${episode}`}
           src={url} title={title} allowFullScreen
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; accelerometer; gyroscope"
           onLoad={()=>setLoading(false)}
           onError={()=>{ setLoading(false); setError(true); }}
           className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${loading||error?"opacity-0":"opacity-100"}`}
@@ -379,7 +382,7 @@ export default function EmbedPlayer({ tmdbId, mediaType, season=1, episode=1, ti
         style={{background:"rgba(10,10,10,0.98)",borderTop:"1px solid rgba(229,9,20,0.1)"}}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[9px] font-bold uppercase tracking-widest mr-1" style={{color:"rgba(229,9,20,0.5)"}}>Quick:</span>
-          {SERVERS.filter(s=>["vidsrc","autoembed","vidlink","embedsu","hindi","tamil","french"].includes(s.id)).map(s=>(
+          {SERVERS.filter(s=>["nxshaspace","vidsrc","autoembed","vidlink","hindi","tamil","french"].includes(s.id)).map(s=>(
             <button key={s.id} onClick={()=>pick(s.id)}
               className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all"
               style={{

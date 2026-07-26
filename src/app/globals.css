@@ -105,7 +105,7 @@ body {
 .sv-input {
   width:100%; background:rgba(255,255,255,0.05);
   border:1px solid rgba(229,9,20,0.2); border-radius:12px;
-  padding:13px 16px; color:#fff; font-family:'Inter',sans-serif;
+  padding:13px 35px; color:#fff; font-family:'Inter',sans-serif;
   font-size:14px; outline:none; transition:all .2s ease;
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.03);
 }
