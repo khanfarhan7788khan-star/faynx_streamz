@@ -3,15 +3,14 @@ import { getAuth,GoogleAuthProvider,GithubAuthProvider,createUserWithEmailAndPas
 import { getFirestore,doc,setDoc,getDoc,updateDoc,arrayUnion,serverTimestamp,onSnapshot } from "firebase/firestore";
 import type { WatchlistItem } from "@/types";
 
-const cfg = {
-  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDuiIW_Q6Zb3b6ygl_XPbdd04aBzK-XKQw",
-  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "streamx-faynx-tech.firebaseapp.com",
-  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "streamx-faynx-tech",
-  storageBucket:     "faynx-streamx.appspot.com",
-  messagingSenderId: "000000000000",
-  appId:             "1:000000000000:web:000000000000",
+const firebaseConfig = {
+  apiKey: "AIzaSyDuiIW_Q6Zb3b6ygl_XPbdd04aBzK-XKQw",
+  authDomain: "streamx-faynx-tech.firebaseapp.com",
+  projectId: "streamx-faynx-tech",
+  storageBucket: "streamx-faynx-tech.firebasestorage.app",
+  messagingSenderId: "512984279547",
+  appId: "1:512984279547:web:ddb948544b8d7c0b1cc35e",
 };
-
 const app  = getApps().length ? getApps()[0] : initializeApp(cfg);
 export const auth = getAuth(app);
 export const db   = getFirestore(app);
