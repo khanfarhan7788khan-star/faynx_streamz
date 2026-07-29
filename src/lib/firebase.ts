@@ -4,9 +4,9 @@ import { getFirestore,doc,setDoc,getDoc,updateDoc,arrayUnion,serverTimestamp,onS
 import type { WatchlistItem } from "@/types";
 
 const cfg = {
-  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
-  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx-streamx.firebaseapp.com",
-  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx-streamx",
+  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDuiIW_Q6Zb3b6ygl_XPbdd04aBzK-XKQw",
+  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "streamx-faynx-tech.firebaseapp.com",
+  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "streamx-faynx-tech",
   storageBucket:     "faynx-streamx.appspot.com",
   messagingSenderId: "000000000000",
   appId:             "1:000000000000:web:000000000000",
