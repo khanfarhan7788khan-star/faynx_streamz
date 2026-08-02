@@ -5,16 +5,45 @@ import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: { default: "FAYNX STREAMX", template: "%s | FAYNX STREAMX" },
-  description: "Premium streaming platform. Watch movies and TV shows in HD.",
+  description: "FAYNX STREAMX — Premium streaming platform. Watch movies and TV shows in HD across 17+ servers.",
+  icons: {
+    icon: [
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png" }],
+    other: [
+      { rel: "android-chrome-192x192", url: "/android-chrome-192x192.png" },
+      { rel: "android-chrome-512x512", url: "/android-chrome-512x512.png" },
+    ],
+  },
+  manifest: "/site.webmanifest",
+  keywords: ["streaming", "movies", "tv shows", "watch online", "faynx", "streamx", "free streaming"],
+  themeColor: "#e50914",
+  openGraph: {
+    title: "FAYNX STREAMX",
+    description: "Premium free streaming — Movies & TV Shows in HD",
+    type: "website",
+    siteName: "FAYNX STREAMX",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta name="theme-color" content="#e50914" />
+        <meta name="msapplication-TileColor" content="#e50914" />
+      </head>
       <body style={{ background: "#080808" }}>
         <AuthProvider>
           <div className="relative min-h-screen">
-            {/* Global ambient */}
+            {/* Global ambient glow */}
             <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
               <div style={{ position:"absolute", top:"-20%", left:"30%", width:"60vw", height:"60vw", background:"radial-gradient(circle,rgba(229,9,20,0.04) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
               <div style={{ position:"absolute", bottom:"-10%", right:"10%", width:"40vw", height:"40vw", background:"radial-gradient(circle,rgba(255,107,53,0.03) 0%,transparent 70%)", borderRadius:"50%", filter:"blur(40px)" }} />
@@ -44,7 +73,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                     </div>
                     <div>
-                      <div className="font-['Orbitron'] text-sm tracking-[0.18em]" style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>FAYNX STREAMX</div>
+                      <div className="font-['Orbitron'] text-sm tracking-[0.18em]"
+                        style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
+                        FAYNX STREAMX
+                      </div>
                       <div className="text-[10px] text-gray-700 mt-0.5">Premium streaming experience</div>
                     </div>
                   </div>
