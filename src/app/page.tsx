@@ -2,8 +2,9 @@ import { tmdb } from "@/lib/tmdb";
 import HeroBanner from "@/components/HeroBanner";
 import MediaRow from "@/components/MediaRow";
 import GenreBrowse from "@/components/GenreBrowse";
+import ContinueWatching from "@/components/ContinueWatching";
 
-const row = (item: any, mt: "movie" | "tv") => ({
+const row = (item: any, mt: "movie"|"tv") => ({
   id: item.id, title: item.title || item.name,
   posterPath: item.poster_path, rating: item.vote_average,
   year: (item.release_date || item.first_air_date)?.split("-")[0], mediaType: mt,
@@ -27,6 +28,8 @@ export default async function Home() {
     <div>
       <HeroBanner items={heroItems} />
       <div className="max-w-7xl mx-auto -mt-6 relative" style={{ zIndex: 10 }}>
+        {/* Continue Watching — client component, shows only if items exist */}
+        <ContinueWatching />
         <MediaRow title="🔥 Trending Movies"   items={tM.results.slice(0,20).map(m=>row(m,"movie"))}   viewAllHref="/movies?filter=trending"    showRank cardSize="lg"/>
         <MediaRow title="📺 Trending TV Shows"  items={tTV.results.slice(0,20).map(m=>row(m,"tv"))}     viewAllHref="/tv?filter=trending"         showRank cardSize="lg"/>
         <MediaRow title="🎬 Popular Movies"     items={pM.results.slice(0,20).map(m=>row(m,"movie"))}   viewAllHref="/movies?filter=popular"/>
