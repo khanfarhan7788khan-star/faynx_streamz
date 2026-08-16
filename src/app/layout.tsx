@@ -5,12 +5,12 @@ import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: {
-    default: "FAYNX STREAMX",
-    template: "%s | FAYNX STREAMX",
+    default: "FAYNX",
+    template: "%s | FAYNX",
   },
 
   description:
-    "FAYNX STREAMX — Premium streaming platform. Watch movies and TV shows in HD across 17+ servers.",
+    "FAYNX — Premium streaming platform. Watch movies and TV shows in HD across 17+ servers.",
 
   icons: {
     icon: [
@@ -60,11 +60,11 @@ export const metadata: Metadata = {
   ],
 
   openGraph: {
-    title: "FAYNX STREAMX",
+    title: "FAYNX",
     description:
       "Premium free streaming — Movies & TV Shows in HD",
     type: "website",
-    siteName: "FAYNX STREAMX",
+    siteName: "FAYNX",
   },
 };
 
@@ -413,7 +413,7 @@ export default function RootLayout({
                             "transparent",
                         }}
                       >
-                        FAYNX STREAMX
+                        FAYNX
                       </div>
 
                       <div className="text-[10px] text-gray-700 mt-0.5">

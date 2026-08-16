@@ -83,7 +83,7 @@ export function AdOverlay() {
       <div className="flex items-center gap-2.5">
         <Zap size={14} style={{ color:"rgba(229,9,20,0.7)" }} fill="currentColor"/>
         <p className="text-sm text-gray-400">
-          Enjoying FAYNX STREAMX?{" "}
+          Enjoying FAYNX?{" "}
           <Link href="/premium" className="font-bold transition-colors" style={{ color:"#ff4444" }}>
             Go Premium
           </Link>

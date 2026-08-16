@@ -1,6 +1,6 @@
 Write-Host ""
 Write-Host "  ============================================" -ForegroundColor Cyan
-Write-Host "  Faynx Streamx - Setup Script" -ForegroundColor Cyan
+Write-Host "  FAYNX - Setup Script" -ForegroundColor Cyan
 Write-Host "  ============================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -12,7 +12,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 }
 
 if (-not (Test-Path "package.json")) {
-    Write-Host "  [ERROR] Run this from inside theFaynx Streamx folder!" -ForegroundColor Red
+    Write-Host "  [ERROR] Run this from inside theFAYNX folder!" -ForegroundColor Red
     Read-Host "Press Enter to exit"; exit 1
 }
 
@@ -33,7 +33,7 @@ if (-not (Test-Path ".env.local")) {
 }
 
 Write-Host ""
-Write-Host "  [3/3] LaunchingFaynx Streamx..." -ForegroundColor Green
+Write-Host "  [3/3] LaunchingFAYNX..." -ForegroundColor Green
 Write-Host ""
 Write-Host "  Open browser: http://localhost:3000" -ForegroundColor Cyan
 Write-Host "  Press Ctrl+C to stop" -ForegroundColor Gray

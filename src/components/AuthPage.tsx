@@ -109,7 +109,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             ))}
           </div>
         </div>
-        <p className="text-gray-700 text-xs">© {new Date().getFullYear()} FAYNX STREAMX · Powered by TMDB</p>
+        <p className="text-gray-700 text-xs">© {new Date().getFullYear()} FAYNX · Powered by TMDB</p>
       </div>
 
       {/* Right form */}
@@ -153,7 +153,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
 
             <div className="mb-6">
               <h2 className="text-xl font-bold text-white mb-1">
-                {reset ? "Reset Password" : tab==="login" ? "Welcome Back" : "Join FAYNX STREAMX"}
+                {reset ? "Reset Password" : tab==="login" ? "Welcome Back" : "Join FAYNX"}
               </h2>
               <p className="text-gray-500 text-sm">
                 {reset ? "We'll send a reset link to your email." : tab==="login" ? "Sign in to your account" : "Create your free account today"}

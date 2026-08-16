@@ -229,7 +229,7 @@ export default function EmbedPlayer({
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full flex-shrink-0"
             style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.25)" }}>
             <Zap size={10} className="text-red-400" fill="currentColor"/>
-            <span className="text-[10px] font-bold text-red-300 tracking-wider hidden sm:inline">FAYNX STREAMX</span>
+            <span className="text-[10px] font-bold text-red-300 tracking-wider hidden sm:inline">FAYNX</span>
           </div>
           <span className="text-base leading-none">{current.flag}</span>
           <span className="text-sm font-bold text-white">{current.name}</span>

@@ -1,4 +1,4 @@
-# ⚡ FAYNX STREAMX
+# ⚡ FAYNX
 
 Premium 3D streaming platform — Next.js 14 · Firebase Auth · TMDB · 5 Embed Servers
 
