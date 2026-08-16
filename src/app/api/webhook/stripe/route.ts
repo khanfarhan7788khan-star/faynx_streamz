@@ -6,8 +6,8 @@ import { initializeApp, getApps } from "firebase/app";
 // Standalone Firebase init for server-side use
 const cfg = {
   apiKey:    process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
-  authDomain:process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx-streamx.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx-streamx",
+  authDomain:process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx.me.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx.me",
 };
 const app = getApps().length ? getApps()[0] : initializeApp(cfg);
 const db  = getFirestore(app);

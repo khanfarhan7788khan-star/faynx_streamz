@@ -32,14 +32,14 @@ npm run dev                 # open http://localhost:3000
 
 ## 🔐 Enable Firebase Auth (one-time)
 
-**https://console.firebase.google.com** → project `faynx-streamx`:
+**https://console.firebase.google.com** → project `faynx.me`:
 
 1. **Authentication → Sign-in method**
 2. Enable: **Email/Password** ✅
 3. Enable: **Google** ✅
 4. Enable: **GitHub** ✅
    - Create OAuth App at github.com/settings/developers
-   - Callback URL: `https://faynx-streamx.firebaseapp.com/__/auth/handler`
+   - Callback URL: `https://faynx.me.firebaseapp.com/__/auth/handler`
 
 ---
 

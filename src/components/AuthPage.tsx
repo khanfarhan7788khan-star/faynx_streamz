@@ -73,7 +73,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
               style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
               FAYNX
             </div>
-            <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight">STREAMX</div>
+            <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight"></div>
           </div>
         </Link>
 
@@ -126,7 +126,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             <div>
               <div className="font-['Orbitron'] text-sm tracking-[0.2em] leading-tight"
                 style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>FAYNX</div>
-              <div className="font-['Orbitron'] text-[9px] tracking-[0.22em] text-gray-500 leading-tight">STREAMX</div>
+              <div className="font-['Orbitron'] text-[9px] tracking-[0.22em] text-gray-500 leading-tight"></div>
             </div>
           </Link>
 

@@ -424,7 +424,7 @@ export default function RootLayout({
 
                   <p className="text-xs text-gray-700">
                     © {new Date().getFullYear()} FAYNX
-                    STREAMX · Powered by TMDB &amp; Firebase
+                     · Powered by TMDB &amp; Firebase
                   </p>
                 </div>
 

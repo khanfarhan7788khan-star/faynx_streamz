@@ -235,7 +235,7 @@ export default function Navbar() {
             </div>
 
             <div className="font-['Orbitron'] text-[8px] tracking-[0.25em] text-gray-400 leading-none mt-0.5">
-              STREAMX
+              
             </div>
           </div>
         </Link>
