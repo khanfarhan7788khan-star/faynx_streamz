@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
@@ -39,6 +40,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="#e50914" />
         <meta name="msapplication-TileColor" content="#e50914" />
+      <Script
+  id="monetag-zone-270463"
+  src="https://quge5.com/88/tag.min.js"
+  data-zone="270463"
+  async
+  data-cfasync="false"
+/>
+
       </head>
       <body style={{ background: "#080808" }}>
         <AuthProvider>
