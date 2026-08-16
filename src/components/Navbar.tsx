@@ -17,7 +17,6 @@ import {
   Tv,
   Home,
   Zap,
-  Crown,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { logout } from "@/lib/firebase";
@@ -35,7 +34,7 @@ export default function Navbar() {
   const router = useRouter();
   const path = usePathname();
 
-  const { user, loading, isPremium } = useAuth();
+  const { user, loading } = useAuth();
 
   /* ---------------- SCROLL ---------------- */
 
@@ -44,7 +43,9 @@ export default function Navbar() {
       setScrolled(window.scrollY > 30);
     };
 
-    window.addEventListener("scroll", fn, { passive: true });
+    window.addEventListener("scroll", fn, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", fn);
@@ -95,7 +96,9 @@ export default function Navbar() {
 
     if (!value) return;
 
-    router.push(`/search?q=${encodeURIComponent(value)}`);
+    router.push(
+      `/search?q=${encodeURIComponent(value)}`
+    );
 
     setSrch(false);
     setQuery("");
@@ -106,8 +109,10 @@ export default function Navbar() {
   const doLogout = async () => {
     try {
       await logout();
+
       setUmenu(false);
       setMob(false);
+
       router.push("/");
     } catch (error) {
       console.error("Logout failed:", error);
@@ -125,7 +130,7 @@ export default function Navbar() {
         .toUpperCase()
     : user?.email?.[0]?.toUpperCase() || "?";
 
-  /* ---------------- NAV LINKS ---------------- */
+  /* ---------------- DESKTOP LINKS ---------------- */
 
   const desktopLinks = [
     {
@@ -144,6 +149,8 @@ export default function Navbar() {
       icon: <Tv size={12} />,
     },
   ];
+
+  /* ---------------- MOBILE LINKS ---------------- */
 
   const mobileLinks = [
     {
@@ -180,7 +187,9 @@ export default function Navbar() {
         background: scrolled
           ? "rgba(8,8,8,0.97)"
           : "linear-gradient(to bottom,rgba(8,8,8,0.95),transparent)",
-        backdropFilter: scrolled ? "blur(24px)" : "none",
+        backdropFilter: scrolled
+          ? "blur(24px)"
+          : "none",
         borderBottom: scrolled
           ? "1px solid rgba(229,9,20,0.12)"
           : "none",
@@ -188,9 +197,9 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center gap-3">
 
-        {/* =======================================================
+        {/* =====================================================
             LOGO
-        ======================================================= */}
+        ===================================================== */}
 
         <Link
           href="/"
@@ -231,9 +240,9 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* =======================================================
+        {/* =====================================================
             DESKTOP NAV
-        ======================================================= */}
+        ===================================================== */}
 
         <div className="hidden md:flex items-center gap-1 ml-1">
           {desktopLinks.map((l) => {
@@ -268,69 +277,9 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* =======================================================
-            PREMIUM BUTTON
-        ======================================================= */}
-
-        <Link
-          href="/premium"
-          aria-label={
-            isPremium
-              ? "Manage Premium"
-              : "Get Premium"
-          }
-          className="flex items-center gap-2 rounded-full font-bold text-[12px] sm:text-[13px] transition-all flex-shrink-0 ml-auto md:ml-2 hover:scale-105"
-          style={
-            isPremium
-              ? {
-                  padding: "7px 14px",
-                  background:
-                    "rgba(245,158,11,0.12)",
-                  border:
-                    "1px solid rgba(245,158,11,0.4)",
-                  color: "#fbbf24",
-                  boxShadow:
-                    "0 0 16px rgba(245,158,11,0.15)",
-                }
-              : {
-                  padding: "7px 16px",
-                  background:
-                    "linear-gradient(135deg,#e50914,#c50812)",
-                  border:
-                    "1px solid rgba(229,9,20,0.5)",
-                  color: "#fff",
-                  boxShadow:
-                    "0 0 20px rgba(229,9,20,0.45), 0 2px 8px rgba(0,0,0,0.4)",
-                }
-          }
-        >
-          <Crown
-            size={13}
-            fill={isPremium ? "currentColor" : "white"}
-          />
-
-          <span className="hidden sm:inline">
-            {isPremium
-              ? "Premium ✓"
-              : "Get Premium"}
-          </span>
-
-          {!isPremium && (
-            <span
-              className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full font-black ml-0.5"
-              style={{
-                background:
-                  "rgba(255,255,255,0.2)",
-              }}
-            >
-              AD-FREE
-            </span>
-          )}
-        </Link>
-
-        {/* =======================================================
+        {/* =====================================================
             RIGHT SIDE
-        ======================================================= */}
+        ===================================================== */}
 
         <div className="flex items-center gap-1.5 md:ml-auto">
 
@@ -409,12 +358,12 @@ export default function Navbar() {
             <Bookmark size={16} />
           </Link>
 
-          {/* ===================================================
+          {/* =================================================
               USER MENU
-          =================================================== */}
+          ================================================= */}
 
-          {!loading && (
-            user ? (
+          {!loading &&
+            (user ? (
               <div
                 ref={uRef}
                 className="relative"
@@ -432,6 +381,7 @@ export default function Navbar() {
                       : "rgba(229,9,20,0.06)",
                   }}
                 >
+
                   {/* AVATAR */}
 
                   <div
@@ -452,26 +402,6 @@ export default function Navbar() {
                       />
                     ) : (
                       initials
-                    )}
-
-                    {/* PREMIUM BADGE */}
-
-                    {isPremium && (
-                      <div
-                        className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center"
-                        style={{
-                          background:
-                            "linear-gradient(135deg,#f59e0b,#d97706)",
-                          border:
-                            "1.5px solid #080808",
-                        }}
-                      >
-                        <Crown
-                          size={6}
-                          className="text-white"
-                          fill="white"
-                        />
-                      </div>
                     )}
                   </div>
 
@@ -512,79 +442,60 @@ export default function Navbar() {
                           "1px solid rgba(229,9,20,0.08)",
                       }}
                     >
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <p className="text-white font-semibold text-sm truncate">
-                          {user.displayName ||
-                            "User"}
-                        </p>
-
-                        {isPremium && (
-                          <span
-                            className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
-                            style={{
-                              background:
-                                "rgba(245,158,11,0.15)",
-                              color: "#fbbf24",
-                              border:
-                                "1px solid rgba(245,158,11,0.3)",
-                            }}
-                          >
-                            PREMIUM
-                          </span>
-                        )}
-                      </div>
+                      <p className="text-white font-semibold text-sm truncate">
+                        {user.displayName || "User"}
+                      </p>
 
                       <p className="text-gray-500 text-xs truncate">
                         {user.email}
                       </p>
                     </div>
 
-                    {[
-                      {
-                        href: "/profile",
-                        label: "My Profile",
-                        icon: <User size={13} />,
-                        highlight: false,
-                      },
-                      {
-                        href: "/watchlist",
-                        label: "My Watchlist",
-                        icon: <Bookmark size={13} />,
-                        highlight: false,
-                      },
-                      {
-                        href: "/premium",
-                        label: isPremium
-                          ? "Manage Premium"
-                          : "⭐ Get Premium",
-                        icon: <Crown size={13} />,
-                        highlight: !isPremium,
-                      },
-                    ].map((i) => (
-                      <Link
-                        key={i.href}
-                        href={i.href}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-white/5"
+                    {/* PROFILE */}
+
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-gray-400 transition-colors hover:bg-white/5"
+                      style={{
+                        borderBottom:
+                          "1px solid rgba(229,9,20,0.05)",
+                      }}
+                    >
+                      <span
                         style={{
-                          color: i.highlight
-                            ? "#ff4444"
-                            : "#9ca3af",
-                          borderBottom:
-                            "1px solid rgba(229,9,20,0.05)",
+                          color:
+                            "rgba(229,9,20,0.6)",
                         }}
                       >
-                        <span
-                          style={{
-                            color:
-                              "rgba(229,9,20,0.6)",
-                          }}
-                        >
-                          {i.icon}
-                        </span>
+                        <User size={13} />
+                      </span>
 
-                        {i.label}
-                      </Link>
-                    ))}
+                      My Profile
+                    </Link>
+
+                    {/* WATCHLIST */}
+
+                    <Link
+                      href="/watchlist"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-gray-400 transition-colors hover:bg-white/5"
+                      style={{
+                        borderBottom:
+                          "1px solid rgba(229,9,20,0.05)",
+                      }}
+                    >
+                      <span
+                        style={{
+                          color:
+                            "rgba(229,9,20,0.6)",
+                        }}
+                      >
+                        <Bookmark size={13} />
+                      </span>
+
+                      My Watchlist
+                    </Link>
+
+                    {/* SIGN OUT */}
 
                     <button
                       onClick={doLogout}
@@ -610,12 +521,12 @@ export default function Navbar() {
                 }}
               >
                 <LogIn size={13} />
+
                 <span className="hidden sm:inline">
                   Sign In
                 </span>
               </Link>
-            )
-          )}
+            ))}
 
           {/* MOBILE HAMBURGER */}
 
@@ -673,45 +584,6 @@ export default function Navbar() {
                 {i.label}
               </Link>
             ))}
-
-            {/* =================================================
-                MOBILE PREMIUM CTA
-            ================================================= */}
-
-            <Link
-              href="/premium"
-              className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-sm mt-2"
-              style={{
-                background: isPremium
-                  ? "rgba(245,158,11,0.1)"
-                  : "linear-gradient(135deg,#e50914,#c50812)",
-
-                border: isPremium
-                  ? "1px solid rgba(245,158,11,0.3)"
-                  : "none",
-
-                color: isPremium
-                  ? "#fbbf24"
-                  : "#fff",
-
-                boxShadow: isPremium
-                  ? "none"
-                  : "0 0 20px rgba(229,9,20,0.4)",
-              }}
-            >
-              <Crown
-                size={16}
-                fill={
-                  isPremium
-                    ? "currentColor"
-                    : "white"
-                }
-              />
-
-              {isPremium
-                ? "Premium Plan — Active ✓"
-                : "⚡ Get Premium — Remove All Ads"}
-            </Link>
 
             <div
               style={{
