@@ -61,15 +61,13 @@ export const metadata: Metadata = {
 
   openGraph: {
     title: "FAYNX STREAMX",
-    description: "Premium free streaming — Movies & TV Shows in HD",
+    description:
+      "Premium free streaming — Movies & TV Shows in HD",
     type: "website",
     siteName: "FAYNX STREAMX",
   },
 };
 
-/*
- * Theme color belongs in viewport, not metadata.
- */
 export const viewport: Viewport = {
   themeColor: "#e50914",
   colorScheme: "dark",
@@ -86,6 +84,14 @@ export default function RootLayout({
         <meta
           name="msapplication-TileColor"
           content="#e50914"
+        />
+
+        {/* Monetag Ad Script */}
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="270568"
+          async
+          data-cfasync="false"
         />
       </head>
 
@@ -127,8 +133,10 @@ export default function RootLayout({
               />
             </div>
 
+            {/* Navbar */}
             <Navbar />
 
+            {/* Main content */}
             <main
               className="relative"
               style={{ zIndex: 1 }}
@@ -141,7 +149,8 @@ export default function RootLayout({
               className="relative mt-24 py-16 px-6"
               style={{
                 background: "rgba(10,10,10,0.98)",
-                borderTop: "1px solid rgba(229,9,20,0.1)",
+                borderTop:
+                  "1px solid rgba(229,9,20,0.1)",
                 zIndex: 1,
               }}
             >
@@ -149,71 +158,221 @@ export default function RootLayout({
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
 
-                  {[
-                    {
-                      h: "Navigate",
-                      links: [
-                        ["Home", "/"],
-                        ["Movies", "/movies"],
-                        ["TV Shows", "/tv"],
-                        ["Search", "/search"],
-                        ["Watchlist", "/watchlist"],
-                      ],
-                    },
-                    {
-                      h: "Movies",
-                      links: [
-                        ["Popular", "/movies?filter=popular"],
-                        ["Top Rated", "/movies?filter=top_rated"],
-                        ["Now Playing", "/movies?filter=now_playing"],
-                        ["Upcoming", "/movies?filter=upcoming"],
-                      ],
-                    },
-                    {
-                      h: "TV Shows",
-                      links: [
-                        ["Popular", "/tv?filter=popular"],
-                        ["Top Rated", "/tv?filter=top_rated"],
-                        ["On Air", "/tv?filter=on_air"],
-                        ["Trending", "/tv?filter=trending"],
-                      ],
-                    },
-                    {
-                      h: "Account",
-                      links: [
-                        ["Sign In", "/login"],
-                        ["Sign Up", "/signup"],
-                        ["Profile", "/profile"],
-                        ["Watchlist", "/watchlist"],
-                      ],
-                    },
-                  ].map((col) => (
-                    <div key={col.h}>
-                      <p
-                        className="text-[10px] font-bold uppercase tracking-widest mb-4"
-                        style={{
-                          color: "rgba(229,9,20,0.7)",
-                        }}
-                      >
-                        {col.h}
-                      </p>
+                  {/* Navigate */}
+                  <div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest mb-4"
+                      style={{
+                        color:
+                          "rgba(229,9,20,0.7)",
+                      }}
+                    >
+                      Navigate
+                    </p>
 
-                      <ul className="space-y-2.5">
-                        {col.links.map(([label, href]) => (
-                          <li key={href}>
-                            <a
-                              href={href}
-                              className="text-sm text-gray-600 hover:text-white transition-colors"
-                            >
-                              {label}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                    <ul className="space-y-2.5">
+                      <li>
+                        <a
+                          href="/"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Home
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/movies"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Movies
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/tv"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          TV Shows
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/search"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Search
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/watchlist"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Watchlist
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Movies */}
+                  <div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest mb-4"
+                      style={{
+                        color:
+                          "rgba(229,9,20,0.7)",
+                      }}
+                    >
+                      Movies
+                    </p>
+
+                    <ul className="space-y-2.5">
+                      <li>
+                        <a
+                          href="/movies?filter=popular"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Popular
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/movies?filter=top_rated"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Top Rated
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/movies?filter=now_playing"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Now Playing
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/movies?filter=upcoming"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Upcoming
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* TV Shows */}
+                  <div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest mb-4"
+                      style={{
+                        color:
+                          "rgba(229,9,20,0.7)",
+                      }}
+                    >
+                      TV Shows
+                    </p>
+
+                    <ul className="space-y-2.5">
+                      <li>
+                        <a
+                          href="/tv?filter=popular"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Popular
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/tv?filter=top_rated"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Top Rated
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/tv?filter=on_air"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          On Air
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/tv?filter=trending"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Trending
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Account */}
+                  <div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest mb-4"
+                      style={{
+                        color:
+                          "rgba(229,9,20,0.7)",
+                      }}
+                    >
+                      Account
+                    </p>
+
+                    <ul className="space-y-2.5">
+                      <li>
+                        <a
+                          href="/login"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Sign In
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/signup"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Sign Up
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/profile"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Profile
+                        </a>
+                      </li>
+
+                      <li>
+                        <a
+                          href="/watchlist"
+                          className="text-sm text-gray-600 hover:text-white transition-colors"
+                        >
+                          Watchlist
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
 
+                {/* Footer bottom */}
                 <div
                   className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
                   style={{
