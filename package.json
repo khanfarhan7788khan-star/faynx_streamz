@@ -12,7 +12,9 @@
     "react": "^18",
     "react-dom": "^18",
     "lucide-react": "^0.383.0",
-    "firebase": "^10.12.2"
+    "firebase": "^10.12.2",
+    "stripe": "^14.21.0",
+    "@stripe/stripe-js": "^3.4.0"
   },
   "devDependencies": {
     "@types/node": "^20",
