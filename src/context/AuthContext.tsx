@@ -73,3 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useAuth = () => useContext(Ctx);
+
+// Re-export isAdmin for use in components
+export { isAdmin } from "@/lib/firebase";

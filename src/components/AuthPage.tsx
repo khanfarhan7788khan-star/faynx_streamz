@@ -73,7 +73,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
               style={{ background:"linear-gradient(135deg,#ff4444,#e50914,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
               FAYNX
             </div>
-            <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight"></div>
+            <div className="font-['Orbitron'] text-[10px] tracking-[0.25em] text-gray-500 leading-tight">STREAMX</div>
           </div>
         </Link>
 
@@ -109,7 +109,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             ))}
           </div>
         </div>
-        <p className="text-gray-700 text-xs">© {new Date().getFullYear()} FAYNX · Powered by TMDB</p>
+        <p className="text-gray-700 text-xs">© {new Date().getFullYear()} FAYNX STREAMX · Powered by TMDB</p>
       </div>
 
       {/* Right form */}
@@ -126,7 +126,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             <div>
               <div className="font-['Orbitron'] text-sm tracking-[0.2em] leading-tight"
                 style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>FAYNX</div>
-              <div className="font-['Orbitron'] text-[9px] tracking-[0.22em] text-gray-500 leading-tight"></div>
+              <div className="font-['Orbitron'] text-[9px] tracking-[0.22em] text-gray-500 leading-tight">STREAMX</div>
             </div>
           </Link>
 
@@ -153,7 +153,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
 
             <div className="mb-6">
               <h2 className="text-xl font-bold text-white mb-1">
-                {reset ? "Reset Password" : tab==="login" ? "Welcome Back" : "Join FAYNX"}
+                {reset ? "Reset Password" : tab==="login" ? "Welcome Back" : "Join FAYNX STREAMX"}
               </h2>
               <p className="text-gray-500 text-sm">
                 {reset ? "We'll send a reset link to your email." : tab==="login" ? "Sign in to your account" : "Create your free account today"}

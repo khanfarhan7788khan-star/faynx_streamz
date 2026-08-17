@@ -1,9 +1,9 @@
 @echo off
-title FAYNX - Setup
+title FAYNX STREAMX - Setup
 color 0D
 echo.
 echo  ╔══════════════════════════════════════════╗
-echo  ║       FAYNX  v1.0  SETUP        ║
+echo  ║       FAYNX STREAMX  v1.0  SETUP        ║
 echo  ╚══════════════════════════════════════════╝
 echo.
 
@@ -58,7 +58,7 @@ if not exist ".env.local" (
 )
 
 echo.
-echo  [3/3] Starting FAYNX...
+echo  [3/3] Starting FAYNX STREAMX...
 echo.
 echo  ╔══════════════════════════════════════════╗
 echo  ║  Open your browser at:                  ║

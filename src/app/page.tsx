@@ -2,131 +2,55 @@ import { tmdb } from "@/lib/tmdb";
 import HeroBanner from "@/components/HeroBanner";
 import MediaRow from "@/components/MediaRow";
 import GenreBrowse from "@/components/GenreBrowse";
+import ContinueWatching from "@/components/ContinueWatching";
+import AdBanner from "@/components/AdBanner";
 
-function toRow(item: any, mediaType: "movie" | "tv") {
-  return {
-    id: item.id,
-    title: item.title || item.name,
-    posterPath: item.poster_path,
-    rating: item.vote_average,
-    year: (item.release_date || item.first_air_date)?.split("-")[0],
-    mediaType,
-  };
-}
+const row = (item: any, mt: "movie"|"tv") => ({
+  id: item.id, title: item.title || item.name,
+  posterPath: item.poster_path, rating: item.vote_average,
+  year: (item.release_date || item.first_air_date)?.split("-")[0], mediaType: mt,
+});
 
-export default async function HomePage() {
-  const [
-    trendM,
-    trendTV,
-    popM,
-    topM,
-    nowP,
-    upcom,
-    popTV,
-    topTV,
-    onAir,
-    genres,
-  ] = await Promise.all([
-    tmdb.movies.trending(),
-    tmdb.tv.trending(),
-    tmdb.movies.popular(),
-    tmdb.movies.topRated(),
-    tmdb.movies.nowPlaying(),
-    tmdb.movies.upcoming(),
-    tmdb.tv.popular(),
-    tmdb.tv.topRated(),
-    tmdb.tv.onAir(),
+export default async function Home() {
+  const [tM, tTV, pM, trM, npM, upM, pTV, trTV, onA, genres] = await Promise.all([
+    tmdb.movies.trending(), tmdb.tv.trending(),
+    tmdb.movies.popular(), tmdb.movies.topRated(),
+    tmdb.movies.nowPlaying(), tmdb.movies.upcoming(),
+    tmdb.tv.popular(), tmdb.tv.topRated(), tmdb.tv.onAir(),
     tmdb.genres.movies(),
   ]);
 
   const heroItems = [
-    ...trendM.results.slice(0, 4),
-    ...trendTV.results.slice(0, 3),
-  ]
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 7);
+    ...tM.results.slice(0, 4),
+    ...tTV.results.slice(0, 3),
+  ].sort(() => Math.random() - 0.5).slice(0, 7);
 
   return (
     <div>
       <HeroBanner items={heroItems} />
+      <div className="max-w-7xl mx-auto -mt-6 relative" style={{ zIndex: 10 }}>
+        <ContinueWatching />
 
-      <div className="max-w-7xl mx-auto -mt-4 relative z-10">
-        <MediaRow
-          title="🔥 Trending Movies"
-          items={trendM.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "movie"))}
-          viewAllHref="/movies?filter=trending"
-          showRank
-          cardSize="lg"
-        />
+        {/* Ad banner — auto-hidden for premium users */}
+        <div className="px-4 sm:px-6 py-2">
+          <AdBanner slot="top" />
+        </div>
 
-        <MediaRow
-          title="📺 Trending TV Shows"
-          items={trendTV.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "tv"))}
-          viewAllHref="/tv?filter=trending"
-          showRank
-          cardSize="lg"
-        />
+        <MediaRow title="🔥 Trending Movies"  items={tM.results.slice(0,20).map(m=>row(m,"movie"))}  viewAllHref="/movies?filter=trending"   showRank cardSize="lg"/>
+        <MediaRow title="📺 Trending TV Shows" items={tTV.results.slice(0,20).map(m=>row(m,"tv"))}    viewAllHref="/tv?filter=trending"        showRank cardSize="lg"/>
+        <MediaRow title="🎬 Popular Movies"    items={pM.results.slice(0,20).map(m=>row(m,"movie"))}  viewAllHref="/movies?filter=popular"/>
+        <MediaRow title="⭐ Top Rated Movies"  items={trM.results.slice(0,20).map(m=>row(m,"movie"))} viewAllHref="/movies?filter=top_rated"/>
 
-        <MediaRow
-          title="🎬 Popular Movies"
-          items={popM.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "movie"))}
-          viewAllHref="/movies?filter=popular"
-        />
+        {/* Mid-page ad */}
+        <div className="px-4 sm:px-6 py-2">
+          <AdBanner slot="bottom" />
+        </div>
 
-        <MediaRow
-          title="⭐ Top Rated Movies"
-          items={topM.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "movie"))}
-          viewAllHref="/movies?filter=top_rated"
-        />
-
-        <MediaRow
-          title="🎭 Now Playing"
-          items={nowP.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "movie"))}
-          viewAllHref="/movies?filter=now_playing"
-        />
-
-        <MediaRow
-          title="🔜 Upcoming Movies"
-          items={upcom.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "movie"))}
-          viewAllHref="/movies?filter=upcoming"
-        />
-
-        <MediaRow
-          title="📡 Popular TV Shows"
-          items={popTV.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "tv"))}
-          viewAllHref="/tv?filter=popular"
-        />
-
-        <MediaRow
-          title="🏆 Top Rated TV Shows"
-          items={topTV.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "tv"))}
-          viewAllHref="/tv?filter=top_rated"
-        />
-
-        <MediaRow
-          title="📻 Currently On Air"
-          items={onAir.results
-            .slice(0, 20)
-            .map((m: any) => toRow(m, "tv"))}
-          viewAllHref="/tv?filter=on_air"
-        />
-
+        <MediaRow title="🎭 Now Playing"       items={npM.results.slice(0,20).map(m=>row(m,"movie"))} viewAllHref="/movies?filter=now_playing"/>
+        <MediaRow title="🔜 Coming Soon"       items={upM.results.slice(0,20).map(m=>row(m,"movie"))} viewAllHref="/movies?filter=upcoming"/>
+        <MediaRow title="📡 Popular TV Shows"  items={pTV.results.slice(0,20).map(m=>row(m,"tv"))}    viewAllHref="/tv?filter=popular"/>
+        <MediaRow title="🏆 Top Rated TV"      items={trTV.results.slice(0,20).map(m=>row(m,"tv"))}   viewAllHref="/tv?filter=top_rated"/>
+        <MediaRow title="📻 On Air Now"        items={onA.results.slice(0,20).map(m=>row(m,"tv"))}    viewAllHref="/tv?filter=on_air"/>
         <GenreBrowse genres={genres.genres} />
       </div>
     </div>

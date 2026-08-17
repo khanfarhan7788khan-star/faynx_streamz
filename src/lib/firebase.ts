@@ -13,9 +13,9 @@ import type { WatchlistItem } from "@/types";
 
 const cfg = {
   apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
-  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx.me.firebaseapp.com",
-  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx.me",
-  storageBucket:     "faynx.me.appspot.com",
+  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx-streamx.firebaseapp.com",
+  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx-streamx",
+  storageBucket:     "faynx-streamx.appspot.com",
   messagingSenderId: "000000000000",
   appId:             "1:000000000000:web:000000000000",
 };
@@ -98,3 +98,10 @@ export const setPremium = async (uid: string, data: Partial<PremiumData>) =>
   updateDoc(doc(db, "users", uid), { premium: data });
 
 export { onAuthStateChanged, onSnapshot, type User };
+
+// ── Admin helpers ─────────────────────────────────────────────────────────────
+export const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
+  .split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+
+export const isAdmin = (email: string | null) =>
+  !!email && ADMIN_EMAILS.includes(email.toLowerCase());
