@@ -4,6 +4,18 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Crown, Clock, AlertTriangle, CheckCircle, RefreshCw, TrendingUp, DollarSign, Users, Infinity } from "lucide-react";
 
+type PremiumUser = {
+  id: string;
+  displayName?: string;
+  email?: string;
+  premium?: {
+    isPremium?: boolean;
+    purchasedAt?: number;
+    plan?: string | null;
+    expiresAt?: number | null;
+  };
+};
+
 export default function PremiumPage() {
   const [users, setUsers]   = useState<any[]>([]);
   const [loading, setLoading]= useState(true);
@@ -13,7 +25,7 @@ export default function PremiumPage() {
     setLoading(true);
     try {
       const snap = await getDocs(collection(db,"users"));
-      const all  = snap.docs.map(d=>({id:d.id,...d.data()}));
+      const all  = snap.docs.map(d=>({id:d.id,...d.data()} as PremiumUser));
       setUsers(all.filter(u=>u.premium?.isPremium||u.premium?.purchasedAt));
     } catch(e){console.error(e);}
     setLoading(false);
