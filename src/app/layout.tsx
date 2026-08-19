@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import Link from "next/link";
 import "./globals.css";
+
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 
@@ -9,10 +11,25 @@ export const metadata: Metadata = {
     default: "FAYNX STREAMX",
     template: "%s | FAYNX STREAMX",
   },
+
   description:
-    "FAYNX STREAMX — Premium streaming platform. Watch movies and TV shows in HD across 17+ servers.",
+    "FAYNX STREAMX — Streaming platform for discovering movies and TV shows.",
+
+  keywords: [
+    "FAYNX",
+    "FAYNX STREAMX",
+    "movies",
+    "TV shows",
+    "streaming",
+    "movie streaming",
+    "TV streaming",
+  ],
+
   icons: {
     icon: [
+      {
+        url: "/favicon.ico",
+      },
       {
         url: "/favicon-16x16.png",
         sizes: "16x16",
@@ -23,15 +40,10 @@ export const metadata: Metadata = {
         sizes: "32x32",
         type: "image/png",
       },
-      {
-        url: "/favicon.ico",
-      },
     ],
-    apple: [
-      {
-        url: "/apple-touch-icon.png",
-      },
-    ],
+
+    apple: "/apple-touch-icon.png",
+
     other: [
       {
         rel: "android-chrome-192x192",
@@ -43,66 +55,112 @@ export const metadata: Metadata = {
       },
     ],
   },
+
   manifest: "/site.webmanifest",
-  keywords: [
-    "streaming",
-    "movies",
-    "tv shows",
-    "watch online",
-    "faynx",
-    "streamx",
-    "free streaming",
-  ],
+
   openGraph: {
     title: "FAYNX STREAMX",
-    description: "Premium free streaming — Movies & TV Shows in HD",
+    description:
+      "FAYNX STREAMX — Discover movies and TV shows.",
     type: "website",
     siteName: "FAYNX STREAMX",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "FAYNX STREAMX",
+    description:
+      "FAYNX STREAMX — Discover movies and TV shows.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
 export const viewport: Viewport = {
   themeColor: "#e50914",
+  colorScheme: "dark",
 };
+
+const footerColumns = [
+  {
+    h: "Navigate",
+    links: [
+      ["Home", "/"],
+      ["Movies", "/movies"],
+      ["TV Shows", "/tv"],
+      ["Search", "/search"],
+      ["Watchlist", "/watchlist"],
+    ],
+  },
+
+  {
+    h: "Movies",
+    links: [
+      ["Popular", "/movies?filter=popular"],
+      ["Top Rated", "/movies?filter=top_rated"],
+      ["Now Playing", "/movies?filter=now_playing"],
+      ["Upcoming", "/movies?filter=upcoming"],
+    ],
+  },
+
+  {
+    h: "TV Shows",
+    links: [
+      ["Popular", "/tv?filter=popular"],
+      ["Top Rated", "/tv?filter=top_rated"],
+      ["On Air", "/tv?filter=on_air"],
+      ["Trending", "/tv?filter=trending"],
+    ],
+  },
+
+  {
+    h: "Account",
+    links: [
+      ["Sign In", "/login"],
+      ["Sign Up", "/signup"],
+      ["Profile", "/profile"],
+      ["Watchlist", "/watchlist"],
+    ],
+  },
+] as const;
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link
-          rel="icon"
-          href="/favicon-32x32.png"
-          type="image/png"
-          sizes="32x32"
-        />
-        <link
-          rel="icon"
-          href="/favicon-16x16.png"
-          type="image/png"
-          sizes="16x16"
-        />
-        <link
-          rel="apple-touch-icon"
-          href="/apple-touch-icon.png"
-        />
-        <meta name="theme-color" content="#e50914" />
-        <meta
-          name="msapplication-TileColor"
-          content="#e50914"
-        />
+        {/* Google AdSense */}
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3905506819265768"
           crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+
+        {/* Browser / Windows theme */}
+        <meta
+          name="theme-color"
+          content="#e50914"
+        />
+
+        <meta
+          name="msapplication-TileColor"
+          content="#e50914"
         />
       </head>
 
-      <body style={{ background: "#080808" }}>
+      <body
+        style={{
+          background: "#080808",
+          margin: 0,
+        }}
+      >
         {/* FAYNX Advertisement Script */}
         <Script
           src="https://quge5.com/88/tag.min.js"
@@ -111,16 +169,19 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
 
-        
-
         <AuthProvider>
           <div className="relative min-h-screen">
-
-            {/* Global ambient glow */}
+            {/* =========================================
+                GLOBAL AMBIENT BACKGROUND
+            ========================================= */}
             <div
               className="fixed inset-0 pointer-events-none overflow-hidden"
-              style={{ zIndex: 0 }}
+              style={{
+                zIndex: 0,
+              }}
+              aria-hidden="true"
             >
+              {/* Red ambient glow */}
               <div
                 style={{
                   position: "absolute",
@@ -129,12 +190,13 @@ export default function RootLayout({
                   width: "60vw",
                   height: "60vw",
                   background:
-                    "radial-gradient(circle,rgba(229,9,20,0.04) 0%,transparent 70%)",
+                    "radial-gradient(circle, rgba(229,9,20,0.04) 0%, transparent 70%)",
                   borderRadius: "50%",
                   filter: "blur(40px)",
                 }}
               />
 
+              {/* Orange ambient glow */}
               <div
                 style={{
                   position: "absolute",
@@ -143,25 +205,33 @@ export default function RootLayout({
                   width: "40vw",
                   height: "40vw",
                   background:
-                    "radial-gradient(circle,rgba(255,107,53,0.03) 0%,transparent 70%)",
+                    "radial-gradient(circle, rgba(255,107,53,0.03) 0%, transparent 70%)",
                   borderRadius: "50%",
                   filter: "blur(40px)",
                 }}
               />
             </div>
 
-            {/* Navbar */}
+            {/* =========================================
+                NAVBAR
+            ========================================= */}
             <Navbar />
 
-            {/* Main Content */}
+            {/* =========================================
+                MAIN CONTENT
+            ========================================= */}
             <main
               className="relative"
-              style={{ zIndex: 1 }}
+              style={{
+                zIndex: 1,
+              }}
             >
               {children}
             </main>
 
-            {/* Footer */}
+            {/* =========================================
+                FOOTER
+            ========================================= */}
             <footer
               className="relative mt-24 py-16 px-6"
               style={{
@@ -172,73 +242,38 @@ export default function RootLayout({
               }}
             >
               <div className="max-w-7xl mx-auto">
-
+                {/* Footer navigation */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
-                  {[
-                    {
-                      h: "Navigate",
-                      links: [
-                        ["Home", "/"],
-                        ["Movies", "/movies"],
-                        ["TV Shows", "/tv"],
-                        ["Search", "/search"],
-                        ["Watchlist", "/watchlist"],
-                      ],
-                    },
-                    {
-                      h: "Movies",
-                      links: [
-                        ["Popular", "/movies?filter=popular"],
-                        ["Top Rated", "/movies?filter=top_rated"],
-                        ["Now Playing", "/movies?filter=now_playing"],
-                        ["Upcoming", "/movies?filter=upcoming"],
-                      ],
-                    },
-                    {
-                      h: "TV Shows",
-                      links: [
-                        ["Popular", "/tv?filter=popular"],
-                        ["Top Rated", "/tv?filter=top_rated"],
-                        ["On Air", "/tv?filter=on_air"],
-                        ["Trending", "/tv?filter=trending"],
-                      ],
-                    },
-                    {
-                      h: "Account",
-                      links: [
-                        ["Sign In", "/login"],
-                        ["Sign Up", "/signup"],
-                        ["Profile", "/profile"],
-                        ["Watchlist", "/watchlist"],
-                      ],
-                    },
-                  ].map((col) => (
-                    <div key={col.h}>
+                  {footerColumns.map((column) => (
+                    <div key={column.h}>
                       <p
                         className="text-[10px] font-bold uppercase tracking-widest mb-4"
                         style={{
                           color: "rgba(229,9,20,0.7)",
                         }}
                       >
-                        {col.h}
+                        {column.h}
                       </p>
 
                       <ul className="space-y-2.5">
-                        {col.links.map(([label, href]) => (
-                          <li key={href}>
-                            <a
-                              href={href}
-                              className="text-sm text-gray-600 hover:text-white transition-colors"
-                            >
-                              {label}
-                            </a>
-                          </li>
-                        ))}
+                        {column.links.map(
+                          ([label, href]) => (
+                            <li key={href}>
+                              <Link
+                                href={href}
+                                className="text-sm text-gray-600 hover:text-white transition-colors duration-200"
+                              >
+                                {label}
+                              </Link>
+                            </li>
+                          )
+                        )}
                       </ul>
                     </div>
                   ))}
                 </div>
 
+                {/* Footer bottom */}
                 <div
                   className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
                   style={{
@@ -246,8 +281,9 @@ export default function RootLayout({
                       "1px solid rgba(229,9,20,0.08)",
                   }}
                 >
+                  {/* Brand */}
                   <div className="flex items-center gap-3">
-
+                    {/* Logo */}
                     <div
                       className="w-8 h-8 rounded-xl flex items-center justify-center"
                       style={{
@@ -262,11 +298,14 @@ export default function RootLayout({
                         height="14"
                         viewBox="0 0 24 24"
                         fill="white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
                       >
                         <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                       </svg>
                     </div>
 
+                    {/* Brand text */}
                     <div>
                       <div
                         className="font-['Orbitron'] text-sm tracking-[0.18em]"
@@ -283,21 +322,20 @@ export default function RootLayout({
                       </div>
 
                       <div className="text-[10px] text-gray-700 mt-0.5">
-                        Premium streaming experience
+                        Your entertainment destination
                       </div>
                     </div>
-
                   </div>
 
-                  <p className="text-xs text-gray-700">
-                    © {new Date().getFullYear()} FAYNX STREAMX ·
-                    Powered by TMDB &amp; Firebase
+                  {/* Copyright */}
+                  <p className="text-xs text-gray-700 text-center sm:text-right">
+                    © {new Date().getFullYear()} FAYNX
+                    STREAMX · Powered by TMDB &amp;
+                    Firebase
                   </p>
                 </div>
-
               </div>
             </footer>
-
           </div>
         </AuthProvider>
       </body>
