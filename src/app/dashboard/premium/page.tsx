@@ -1,179 +1,28 @@
 "use client";
-import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { Crown, Clock, AlertTriangle, CheckCircle, RefreshCw, TrendingUp, DollarSign, Users, Infinity } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Copy, Eye, Save, Settings, X } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import type { PaymentSettings } from "@/types";
 
-type PremiumUser = {
-  id: string;
-  displayName?: string;
-  email?: string;
-  premium?: {
-    isPremium?: boolean;
-    purchasedAt?: number;
-    plan?: string | null;
-    expiresAt?: number | null;
-  };
-};
+type Payment = Record<string, any> & { id: string };
+const defaultSettings: PaymentSettings = { upiId: "", qrCode: "", instructions: "", supportedCurrencies: ["INR", "USD", "EUR", "GBP"], prices: { INR: { weekly: 49, monthly: 99, yearly: 299 } }, durations: { weekly: 7, monthly: 30, yearly: 365 } };
+const plans = ["weekly", "monthly", "yearly"] as const;
 
-export default function PremiumPage() {
-  const [users, setUsers]   = useState<any[]>([]);
-  const [loading, setLoading]= useState(true);
-  const [tab, setTab]        = useState<"active"|"expired"|"expiring">("active");
-
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const snap = await getDocs(collection(db,"users"));
-      const all  = snap.docs.map(d=>({id:d.id,...d.data()} as PremiumUser));
-      setUsers(all.filter(u=>u.premium?.isPremium||u.premium?.purchasedAt));
-    } catch(e){console.error(e);}
-    setLoading(false);
-  };
-  useEffect(()=>{ fetchUsers(); },[]);
-
-  const now = Date.now();
-  const active   = users.filter(u=>u.premium?.isPremium&&(u.premium.expiresAt===null||u.premium.expiresAt>now));
-  const expired  = users.filter(u=>u.premium?.purchasedAt&&(!u.premium.isPremium||(u.premium.expiresAt&&u.premium.expiresAt<=now)));
-  const expiring = active.filter(u=>u.premium.expiresAt&&u.premium.expiresAt-now<7*86400000);
-  const lifetime = active.filter(u=>u.premium.expiresAt===null);
-  const monthly  = active.filter(u=>u.premium.plan==="monthly");
-  const yearly   = active.filter(u=>u.premium.plan==="yearly");
-
-  const list = tab==="active"?active:tab==="expired"?expired:expiring;
-
-  const formatDate = (ts:number|null) => {
-    if(ts===null) return "♾ Lifetime";
-    return new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-  };
-  const daysLeft = (ts:number|null) => {
-    if(ts===null) return "∞";
-    const d = Math.ceil((ts-now)/86400000);
-    return d>0?`${d}d left`:"Expired";
-  };
-
-  return (
-    <div className="p-6 max-w-7xl">
-      <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-        <div>
-          <h1 className="font-['Orbitron'] font-bold text-2xl text-white tracking-wider">PREMIUM</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Subscription management</p>
-        </div>
-        <button onClick={fetchUsers} disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-white transition-all"
-          style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)" }}>
-          <RefreshCw size={13} className={loading?"animate-spin":""}/>
-        </button>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        {[
-          { label:"Active Premium", val:active.length,   icon:<Crown size={18}/>,    color:"#f59e0b" },
-          { label:"Monthly",        val:monthly.length,  icon:<TrendingUp size={18}/>,color:"#e50914" },
-          { label:"Yearly",         val:yearly.length,   icon:<DollarSign size={18}/>,color:"#22c55e" },
-          { label:"Lifetime",       val:lifetime.length, icon:<Infinity size={18}/>, color:"#8b5cf6" },
-        ].map(s=>(
-          <div key={s.label} className="rounded-2xl p-5 transition-all hover:scale-[1.02]"
-            style={{ background:"rgba(14,14,14,0.9)", border:`1px solid ${s.color}20` }}>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
-              style={{ background:`${s.color}15`, border:`1px solid ${s.color}25` }}>
-              <span style={{ color:s.color }}>{s.icon}</span>
-            </div>
-            <div className="font-['Orbitron'] text-2xl font-bold text-white mb-1">
-              {loading ? <div className="h-7 w-12 skeleton rounded-lg"/> : s.val}
-            </div>
-            <p className="text-gray-500 text-sm">{s.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Revenue estimate card */}
-      <div className="rounded-2xl p-6 mb-6"
-        style={{ background:"linear-gradient(135deg,rgba(229,9,20,0.1),rgba(255,107,53,0.06))", border:"1px solid rgba(229,9,20,0.2)" }}>
-        <h2 className="font-bold text-white mb-4 flex items-center gap-2">
-          <DollarSign size={16} style={{ color:"#22c55e" }}/>Monthly Revenue Estimate
-        </h2>
-        <div className="grid grid-cols-3 gap-6">
-          {[
-            { label:"Monthly subs", val:`$${(monthly.length*4.99).toFixed(2)}`, sub:`${monthly.length} × $4.99` },
-            { label:"Yearly subs",  val:`$${(yearly.length*(29.99/12)).toFixed(2)}`, sub:`${yearly.length} × $2.50/mo` },
-            { label:"Lifetime (amortized)", val:`$${(lifetime.length*(79.99/12)).toFixed(2)}`, sub:`${lifetime.length} × one-time` },
-          ].map(r=>(
-            <div key={r.label}>
-              <div className="font-['Orbitron'] text-xl font-bold mb-1"
-                style={{ background:"linear-gradient(135deg,#22c55e,#16a34a)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
-                {loading?"…":r.val}
-              </div>
-              <p className="text-gray-500 text-xs">{r.label}</p>
-              <p className="text-gray-700 text-[10px] mt-0.5">{r.sub}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Tabs + list */}
-      <div className="rounded-2xl overflow-hidden" style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.1)" }}>
-        <div className="flex items-center gap-1 p-3" style={{ borderBottom:"1px solid rgba(229,9,20,0.08)" }}>
-          {([
-            { id:"active",   label:"Active",   count:active.length,   icon:<CheckCircle size={12}/> },
-            { id:"expiring", label:"Expiring", count:expiring.length, icon:<AlertTriangle size={12}/> },
-            { id:"expired",  label:"Expired",  count:expired.length,  icon:<Clock size={12}/> },
-          ] as const).map(t=>(
-            <button key={t.id} onClick={()=>setTab(t.id)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all"
-              style={{
-                background:tab===t.id?"rgba(229,9,20,0.15)":"transparent",
-                color:tab===t.id?"#ff4444":"#6b7280",
-                border:tab===t.id?"1px solid rgba(229,9,20,0.25)":"1px solid transparent",
-              }}>
-              {t.icon}{t.label}
-              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black"
-                style={{ background:tab===t.id?"rgba(229,9,20,0.25)":"rgba(255,255,255,0.06)", color:tab===t.id?"#ff6b6b":"#555" }}>
-                {t.count}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {loading ? (
-          <div className="p-4 space-y-3">{[...Array(5)].map((_,i)=><div key={i} className="h-16 skeleton rounded-xl"/>)}</div>
-        ) : list.length === 0 ? (
-          <div className="py-16 text-center">
-            <Crown size={28} className="text-gray-700 mx-auto mb-3"/>
-            <p className="text-gray-500 text-sm">No users in this category</p>
-          </div>
-        ) : (
-          <div className="divide-y" style={{ borderColor:"rgba(229,9,20,0.05)" }}>
-            {list.map(u=>{
-              const plan = u.premium?.plan;
-              const exAt = u.premium?.expiresAt;
-              const planColor = plan==="yearly"?"#22c55e":plan==="lifetime"?"#8b5cf6":"#e50914";
-              return (
-                <div key={u.id} className="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] transition-colors">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
-                    style={{ background:`linear-gradient(135deg,${planColor},${planColor}99)` }}>
-                    {(u.displayName||u.email||"?")[0].toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">{u.displayName||"Anonymous"}</p>
-                    <p className="text-xs text-gray-600 truncate">{u.email}</p>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <span className="badge capitalize" style={{ background:`${planColor}15`, color:planColor, border:`1px solid ${planColor}30` }}>
-                      {plan}
-                    </span>
-                    <p className="text-xs text-gray-500 mt-1">{formatDate(exAt)}</p>
-                    <p className="text-[10px] mt-0.5" style={{ color: daysLeft(exAt)==="∞"?"#22c55e":daysLeft(exAt).includes("Expired")?"#e50914":"#f59e0b" }}>
-                      {daysLeft(exAt)}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+export default function AdminPremiumPage() {
+  const { user } = useAuth();
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [settings, setSettings] = useState<PaymentSettings>(defaultSettings);
+  const [tab, setTab] = useState<"payments" | "settings">("payments");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const token = () => user?.getIdToken() || Promise.reject(new Error("Not signed in"));
+  const load = async () => { const response = await fetch("/api/admin/payments", { headers: { Authorization: `Bearer ${await token()}` } }); if (response.ok) setPayments((await response.json()).payments || []); else setError("Unable to load payments."); };
+  const loadSettings = async () => { const response = await fetch("/api/admin/settings", { headers: { Authorization: `Bearer ${await token()}` } }); if (response.ok) setSettings((await response.json()).settings); };
+  useEffect(() => { load().catch(() => setError("Unable to load payments.")); loadSettings().catch(() => {}); }, [user]);
+  const action = async (id: string, actionName: string) => { setBusy(true); setError(""); setMessage(""); try { const response = await fetch(`/api/admin/payments/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` }, body: JSON.stringify({ action: actionName }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setMessage(data.code ? `Code generated: ${data.code}` : `Payment ${data.status}.`); if (data.code) await navigator.clipboard?.writeText(data.code); await load(); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
+  const save = async (event: React.FormEvent) => { event.preventDefault(); setBusy(true); try { const response = await fetch("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` }, body: JSON.stringify(settings) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setSettings(data.settings); setMessage("Payment settings saved."); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
+  const setPrice = (currency: string, plan: "weekly" | "monthly" | "yearly", value: string) => setSettings(current => ({ ...current, prices: { ...current.prices, [currency]: { weekly: current.prices[currency]?.weekly ?? 0, monthly: current.prices[currency]?.monthly ?? 0, yearly: current.prices[currency]?.yearly ?? 0, [plan]: Number(value) } } }));
+  const setQr = (file: File) => { if (file.size > 1_800_000) { setError("QR image must be smaller than 1.8 MB."); return; } const reader = new FileReader(); reader.onload = () => setSettings(current => ({ ...current, qrCode: String(reader.result) })); reader.readAsDataURL(file); };
+  return <main className="p-5 sm:p-8 max-w-7xl"><div className="flex flex-wrap justify-between gap-3 mb-8"><div><h1 className="font-['Orbitron'] font-bold text-2xl text-white">PREMIUM / PAYMENTS</h1><p className="text-gray-500 text-sm mt-1">Verify manual payments and issue one-time Premium Codes.</p></div><div className="flex gap-2"><button onClick={() => setTab("payments")} className="btn-ghost"><Check size={15}/>Payments</button><button onClick={() => setTab("settings")} className="btn-ghost"><Settings size={15}/>Settings</button></div></div>{(message || error) && <div className={`mb-5 rounded-xl px-4 py-3 text-sm ${error ? "text-red-300" : "text-green-300"}`} style={{ background: error ? "rgba(229,9,20,.1)" : "rgba(34,197,94,.1)" }}>{error || message}</div>}{tab === "payments" ? <div className="space-y-4">{payments.length === 0 && <div className="text-gray-500 rounded-xl p-8 text-center" style={{ background: "rgba(255,255,255,.03)" }}>No manual payments yet.</div>}{payments.map(payment => <article key={payment.id} className="rounded-2xl p-5" style={{ background: "rgba(14,14,14,.9)", border: "1px solid rgba(229,9,20,.12)" }}><div className="flex flex-wrap justify-between gap-3"><div><h2 className="font-bold text-white">{payment.orderId}</h2><p className="text-sm text-gray-400">{payment.userName} · {payment.userEmail} · {payment.userPhone}</p><p className="text-xs text-gray-600 mt-1">Submitted {new Date(payment.createdAt).toLocaleString()}</p></div><span className="badge capitalize">{payment.status}</span></div><div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4 text-sm"><div><p className="text-gray-600">Plan</p><p className="text-white capitalize">{payment.plan}</p></div><div><p className="text-gray-600">Amount</p><p className="text-white">{payment.currency} {payment.amount}</p></div><div><p className="text-gray-600">Method</p><p className="text-white">{payment.paymentMethod}</p></div><div><p className="text-gray-600">UTR</p><p className="text-white break-all">{payment.utr}</p></div><div><p className="text-gray-600">Payment date</p><p className="text-white">{payment.paymentDate}</p></div></div>{payment.screenshot && <a href={payment.screenshot} target="_blank" rel="noreferrer" className="text-red-400 text-sm inline-flex items-center gap-2 mt-4"><Eye size={14}/>View screenshot</a>}{payment.premiumCode && <div className="mt-4 flex items-center gap-2"><code className="text-red-300">{payment.premiumCode}</code><button onClick={() => navigator.clipboard?.writeText(payment.premiumCode)} className="text-red-400"><Copy size={15}/></button></div>}<div className="flex flex-wrap gap-2 mt-5">{payment.status === "pending" && <><button onClick={() => action(payment.id, "verify")} disabled={busy} className="btn-primary"><Check size={14}/>Verify Payment</button><button onClick={() => action(payment.id, "reject")} disabled={busy} className="btn-ghost"><X size={14}/>Reject Payment</button></>}{payment.status === "verified" && !payment.premiumCode && <button onClick={() => action(payment.id, "generate_code")} disabled={busy} className="btn-primary"><Copy size={14}/>Generate Premium Code</button>}</div></article>)}</div> : <form onSubmit={save} className="rounded-2xl p-6 max-w-3xl" style={{ background: "rgba(14,14,14,.9)", border: "1px solid rgba(229,9,20,.12)" }}><h2 className="text-white font-bold text-lg mb-5">Manual payment settings</h2><div className="space-y-3"><input className="sv-input w-full" placeholder="FAYNX UPI ID" value={settings.upiId} onChange={e => setSettings({ ...settings, upiId: e.target.value })}/><textarea className="sv-input w-full min-h-24" placeholder="Payment instructions" value={settings.instructions} onChange={e => setSettings({ ...settings, instructions: e.target.value })}/><label className="text-sm text-gray-400 block">Payment QR code<input type="file" accept="image/*" className="block mt-2" onChange={e => e.target.files?.[0] && setQr(e.target.files[0])}/></label>{settings.qrCode && <img src={settings.qrCode} alt="Payment QR preview" className="w-32 h-32 object-contain bg-white rounded-xl p-2"/>}</div><h3 className="text-white font-bold mt-7 mb-3">Plan prices and durations</h3><div className="space-y-3">{["INR", "USD", "EUR", "GBP"].map(currency => <div key={currency} className="grid grid-cols-4 gap-2 items-center"><span className="text-gray-400">{currency}</span>{plans.map(plan => <input key={plan} type="number" min="0" step="0.01" className="sv-input" value={settings.prices[currency]?.[plan] ?? ""} onChange={e => setPrice(currency, plan, e.target.value)} aria-label={`${currency} ${plan}`}/>)}</div>)}<div className="grid grid-cols-4 gap-2 items-center text-xs text-gray-500"><span>Days</span>{plans.map(plan => <input key={plan} type="number" min="1" className="sv-input" value={settings.durations[plan]} onChange={e => setSettings({ ...settings, durations: { ...settings.durations, [plan]: Number(e.target.value) } })} aria-label={`${plan} duration`}/>)}</div></div><button className="btn-primary mt-6" disabled={busy}><Save size={15}/>Save settings</button></form>}</main>;
 }

@@ -63,7 +63,7 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
             <Crown size={14} fill="white"/>
             Remove Ads
           </Link>
-          <p className="text-[10px] text-gray-700 text-center mt-1">from $4.99/mo</p>
+          <p className="text-[10px] text-gray-700 text-center mt-1">Plans from ₹49</p>
         </div>
       </div>
     </div>

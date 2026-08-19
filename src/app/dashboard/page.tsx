@@ -16,7 +16,7 @@ interface Stats {
   freeUsers: number;
   monthlyRevenue: number;
   yearlyRevenue: number;
-  lifetimeRevenue: number;
+  weeklyRevenue: number;
   newUsersToday: number;
   newUsersWeek: number;
   expiringSoon: number;
@@ -40,9 +40,9 @@ export default function DashboardOverview() {
       const weekStart  = new Date(now - 7 * 86400000);
 
       const premiumUsers   = users.filter(u => u.premium?.isPremium && (u.premium.expiresAt === null || u.premium.expiresAt > now));
+      const weekly         = premiumUsers.filter(u => u.premium?.plan === "weekly");
       const monthly        = premiumUsers.filter(u => u.premium?.plan === "monthly");
       const yearly         = premiumUsers.filter(u => u.premium?.plan === "yearly");
-      const lifetime       = premiumUsers.filter(u => u.premium?.plan === "lifetime");
       const expiringSoon   = premiumUsers.filter(u => u.premium?.expiresAt && u.premium.expiresAt - now < 7 * 86400000);
       const newUsersToday  = users.filter(u => u.createdAt?.toMillis?.() > todayStart.getTime()).length;
       const newUsersWeek   = users.filter(u => u.createdAt?.toMillis?.() > weekStart.getTime()).length;
@@ -52,9 +52,9 @@ export default function DashboardOverview() {
         totalUsers:     users.length,
         premiumUsers:   premiumUsers.length,
         freeUsers:      users.length - premiumUsers.length,
-        monthlyRevenue: monthly.length  * 4.99,
-        yearlyRevenue:  yearly.length   * 29.99,
-        lifetimeRevenue:lifetime.length * 79.99,
+        weeklyRevenue:  weekly.length   * 49,
+        monthlyRevenue: monthly.length  * 99,
+        yearlyRevenue:  yearly.length   * 299,
         newUsersToday, newUsersWeek,
         expiringSoon:   expiringSoon.length,
         recentUsers:    recent,
@@ -66,7 +66,7 @@ export default function DashboardOverview() {
 
   useEffect(() => { fetchStats(); }, []);
 
-  const totalRevenue = stats ? stats.monthlyRevenue + stats.yearlyRevenue + stats.lifetimeRevenue : 0;
+  const totalRevenue = stats ? stats.weeklyRevenue + stats.monthlyRevenue + stats.yearlyRevenue : 0;
   const premiumPct   = stats && stats.totalUsers > 0 ? ((stats.premiumUsers / stats.totalUsers) * 100).toFixed(1) : "0";
 
   const StatCard = ({ icon, label, value, sub, color, href }: any) => (
@@ -122,16 +122,16 @@ export default function DashboardOverview() {
           ) : (
             <div className="space-y-3">
               {[
-                { label:"Monthly Plans ($4.99/mo)", users: Math.round((stats?.monthlyRevenue||0)/4.99), rev: stats?.monthlyRevenue||0, color:"#e50914", pct: totalRevenue>0?(((stats?.monthlyRevenue||0)/totalRevenue)*100):0 },
-                { label:"Yearly Plans ($29.99/yr)",  users: Math.round((stats?.yearlyRevenue||0)/29.99), rev: stats?.yearlyRevenue||0, color:"#f59e0b", pct: totalRevenue>0?(((stats?.yearlyRevenue||0)/totalRevenue)*100):0 },
-                { label:"Lifetime Plans ($79.99)",   users: Math.round((stats?.lifetimeRevenue||0)/79.99), rev: stats?.lifetimeRevenue||0, color:"#8b5cf6", pct: totalRevenue>0?(((stats?.lifetimeRevenue||0)/totalRevenue)*100):0 },
+                { label:"Weekly Plans (₹49/7d)", users: Math.round((stats?.weeklyRevenue||0)/49), rev: stats?.weeklyRevenue||0, color:"#06b6d4", pct: totalRevenue>0?(((stats?.weeklyRevenue||0)/totalRevenue)*100):0 },
+                { label:"Monthly Plans (₹99/30d)", users: Math.round((stats?.monthlyRevenue||0)/99), rev: stats?.monthlyRevenue||0, color:"#e50914", pct: totalRevenue>0?(((stats?.monthlyRevenue||0)/totalRevenue)*100):0 },
+                { label:"Yearly Plans (₹299/365d)", users: Math.round((stats?.yearlyRevenue||0)/299), rev: stats?.yearlyRevenue||0, color:"#f59e0b", pct: totalRevenue>0?(((stats?.yearlyRevenue||0)/totalRevenue)*100):0 },
               ].map(r => (
                 <div key={r.label}>
                   <div className="flex items-center justify-between text-sm mb-1.5">
                     <span className="text-gray-400">{r.label}</span>
                     <div className="flex items-center gap-3">
                       <span className="text-gray-600">{r.users} users</span>
-                      <span className="text-white font-bold">${r.rev.toFixed(2)}</span>
+                      <span className="text-white font-bold">₹{r.rev.toFixed(2)}</span>
                     </div>
                   </div>
                   <div className="h-2 rounded-full w-full" style={{ background:"rgba(255,255,255,0.05)" }}>
@@ -142,7 +142,7 @@ export default function DashboardOverview() {
               <div className="pt-3 mt-3 flex items-center justify-between" style={{ borderTop:"1px solid rgba(255,255,255,0.06)" }}>
                 <span className="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Est.</span>
                 <span className="font-['Orbitron'] text-xl font-bold" style={{ background:"linear-gradient(135deg,#22c55e,#16a34a)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
-                  ${totalRevenue.toFixed(2)}/mo
+                  ₹{totalRevenue.toFixed(2)}
                 </span>
               </div>
             </div>

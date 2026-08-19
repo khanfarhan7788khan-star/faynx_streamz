@@ -69,7 +69,7 @@ export default function AnalyticsPage() {
     { label:"Free",     count:users.filter(u=>!isActive(u)).length, color:"rgba(255,255,255,0.2)" },
     { label:"Monthly",  count:users.filter(u=>u.premium?.plan==="monthly"&&isActive(u)).length, color:"#e50914" },
     { label:"Yearly",   count:users.filter(u=>u.premium?.plan==="yearly"&&isActive(u)).length, color:"#22c55e" },
-    { label:"Lifetime", count:users.filter(u=>u.premium?.plan==="lifetime"&&isActive(u)).length, color:"#8b5cf6" },
+    { label:"Weekly", count:users.filter(u=>u.premium?.plan==="weekly"&&isActive(u)).length, color:"#06b6d4" },
   ];
   const maxPlan = Math.max(...planDist.map(p=>p.count), 1);
 

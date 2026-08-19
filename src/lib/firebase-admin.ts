@@ -34,3 +34,13 @@ export async function verifyBearerToken(authorization: string | null) {
   if (!authorization?.startsWith("Bearer ")) throw new Error("Missing authorization token");
   return getAdminAuth().verifyIdToken(authorization.slice(7));
 }
+
+export async function verifyAdminBearerToken(authorization: string | null) {
+  const decoded = await verifyBearerToken(authorization);
+  const admins = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
+    .split(",").map(email => email.trim().toLowerCase()).filter(Boolean);
+  if (!decoded.email || !admins.includes(decoded.email.toLowerCase())) {
+    throw new Error("Admin access required");
+  }
+  return decoded;
+}

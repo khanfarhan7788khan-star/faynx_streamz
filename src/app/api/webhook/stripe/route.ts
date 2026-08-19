@@ -8,6 +8,7 @@ const getExpiry = (plan: string, periodEnd?: number): number | null => {
   if (plan === "lifetime") return null;
   if (periodEnd) return periodEnd * 1000;
   const now = Date.now();
+  if (plan === "weekly") return now + 7 * 24 * 60 * 60 * 1000;
   return plan === "yearly"
     ? now + 365 * 24 * 60 * 60 * 1000
     : now + 30  * 24 * 60 * 60 * 1000;
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     if (event.type === "checkout.session.completed") {
       const s      = event.data.object as Stripe.Checkout.Session;
       const userId = s.metadata?.userId;
-      const plan   = s.metadata?.plan || "lifetime";
+      const plan   = s.metadata?.plan || "monthly";
       if (userId && s.payment_status === "paid") {
         let expiresAt = getExpiry(plan);
         let stripeSubscriptionId: string | undefined;

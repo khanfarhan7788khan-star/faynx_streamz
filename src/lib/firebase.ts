@@ -30,7 +30,7 @@ export const googleProvider = new GoogleAuthProvider();
 export const githubProvider = new GithubAuthProvider();
 
 // ── Premium types ─────────────────────────────────────────────────────────────
-export type PremiumPlan = "monthly" | "yearly" | "lifetime";
+export type PremiumPlan = "weekly" | "monthly" | "yearly" | "lifetime";
 export interface PremiumData {
   isPremium: boolean;
   plan: PremiumPlan | null;

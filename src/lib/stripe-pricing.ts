@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 
-export type Plan = "monthly" | "yearly" | "lifetime";
+export type Plan = "weekly" | "monthly" | "yearly";
 export type Currency = "inr" | "usd" | "eur" | "gbp" | "aud" | "cad";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -8,9 +8,9 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 });
 
 const planKeys: Record<Plan, string> = {
+  weekly: "WEEKLY",
   monthly: "MONTHLY",
   yearly: "YEARLY",
-  lifetime: "LIFETIME",
 };
 
 function countryCurrency(country: string | null, language: string | null): Currency {

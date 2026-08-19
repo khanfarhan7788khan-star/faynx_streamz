@@ -184,7 +184,7 @@ export default function UsersPage() {
                       <div>
                         <span className="badge badge-gold capitalize">{u.premium?.plan}</span>
                         {expir && <p className="text-[10px] text-yellow-500 mt-1">⚠ Expires soon</p>}
-                        {exAt===null && <p className="text-[10px] text-green-400 mt-0.5">∞ Lifetime</p>}
+                        {exAt===null && <p className="text-[10px] text-green-400 mt-0.5">Legacy access</p>}
                         {exAt && exAt!==null && !expir && <p className="text-[10px] text-gray-600 mt-0.5">{new Date(exAt).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</p>}
                       </div>
                     ) : (

@@ -44,13 +44,14 @@ npm run dev                 # open http://localhost:3000
 
 ## 💳 Premium payments
 
-Premium activation is performed only by the verified Stripe webhook. Configure these server-only Vercel variables:
+The site now uses manual payment verification and one-time Premium Codes. The only plans are Weekly (₹49 / 7 days), Monthly (₹99 / 30 days), and Yearly (₹299 / 365 days). Configure UPI ID, QR, instructions, currencies, prices, and durations from the admin Premium / Payments screen.
 
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `FIREBASE_SERVICE_ACCOUNT_KEY`
-- `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_PRICE_LIFETIME`
-- Optional localized Stripe Price IDs using the `_INR`, `_EUR`, `_GBP`, `_AUD`, or `_CAD` suffixes
+Premium activation is performed only by the authenticated redemption API after an authorized admin verifies the payment and generates a code. Configure these server-only Vercel variables:
 
-The pricing endpoint detects India from the deployment country header and returns INR when an INR Price ID is configured. Other supported countries use their matching currency; USD is the fallback. The checkout route independently repeats this selection and ignores client-supplied price IDs or user IDs.
+- `FIREBASE_SERVICE_ACCOUNT_KEY` for protected payment/admin writes
+- `NEXT_PUBLIC_ADMIN_EMAILS` for the server-side admin allowlist
+
+The public settings endpoint detects India from the deployment country or browser locale and returns INR. Other supported currencies use the configured admin prices, with USD as fallback.
 
 ---
 

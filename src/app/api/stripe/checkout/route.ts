@@ -5,7 +5,7 @@ import { verifyBearerToken } from "@/lib/firebase-admin";
 export async function POST(req: NextRequest) {
   try {
     const { plan } = await req.json() as { plan?: Plan };
-    if (!plan || !["monthly", "yearly", "lifetime"].includes(plan)) {
+    if (!plan || !["weekly", "monthly", "yearly"].includes(plan)) {
       return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
     }
 
@@ -15,19 +15,15 @@ export async function POST(req: NextRequest) {
     if (!priceId) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const isLifetime = plan === "lifetime";
-
     const session = await stripe.checkout.sessions.create({
-      mode: isLifetime ? "payment" : "subscription",
+      mode: "subscription",
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${appUrl}/premium/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${appUrl}/premium`,
       customer_email: decoded.email,
       metadata: { userId: decoded.uid, plan, currency },
-      ...(isLifetime ? {} : {
-        subscription_data: { metadata: { userId: decoded.uid, plan, currency } },
-      }),
+      subscription_data: { metadata: { userId: decoded.uid, plan, currency } },
     });
 
     return NextResponse.json({ url: session.url });
