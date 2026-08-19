@@ -95,6 +95,11 @@ export default function RootLayout({
           name="msapplication-TileColor"
           content="#e50914"
         />
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3905506819265768"
+          crossOrigin="anonymous"
+        />
       </head>
 
       <body style={{ background: "#080808" }}>
@@ -105,6 +110,8 @@ export default function RootLayout({
           data-cfasync="false"
           strategy="afterInteractive"
         />
+
+        
 
         <AuthProvider>
           <div className="relative min-h-screen">
