@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,7 +13,7 @@ const PLANS = [
     id: "monthly",
     name: "Monthly",
     icon: <Calendar size={20}/>,
-    price: "$4.99",
+    price: 499,
     period: "/month",
     priceNote: "Billed monthly",
     badge: null,
@@ -24,7 +24,7 @@ const PLANS = [
     id: "yearly",
     name: "Yearly",
     icon: <Star size={20}/>,
-    price: "$29.99",
+    price: 2999,
     period: "/year",
     priceNote: "Save 50% vs monthly",
     badge: "BEST VALUE",
@@ -35,7 +35,7 @@ const PLANS = [
     id: "lifetime",
     name: "Lifetime",
     icon: <Infinity size={20}/>,
-    price: "$79.99",
+    price: 7999,
     period: " once",
     priceNote: "Pay once, own forever",
     badge: "MOST POPULAR",
@@ -61,6 +61,21 @@ export default function PremiumPage() {
   const [selectedPlan, setSelectedPlan] = useState("yearly");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [currency, setCurrency] = useState("usd");
+  const [prices, setPrices] = useState<Record<string, { amount: number; currency: string }>>({});
+
+  useEffect(() => {
+    fetch("/api/stripe/prices")
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => { setCurrency(data.currency || "usd"); setPrices(data.prices || {}); })
+      .catch(() => {});
+  }, []);
+
+  const formatPrice = (plan: typeof PLANS[number]) => {
+    const amount = prices[plan.id]?.amount ?? plan.price;
+    const code = prices[plan.id]?.currency || currency;
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: code.toUpperCase() }).format(amount / 100);
+  };
 
   const handleCheckout = async () => {
     if (!user) { router.push("/login?next=/premium"); return; }
@@ -68,8 +83,8 @@ export default function PremiumPage() {
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: selectedPlan, userId: user.uid, email: user.email }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify({ plan: selectedPlan }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -84,8 +99,7 @@ export default function PremiumPage() {
     try {
       const res = await fetch("/api/stripe/portal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId: premium.stripeCustomerId }),
+        headers: { Authorization: `Bearer ${await user?.getIdToken()}` },
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -222,7 +236,7 @@ export default function PremiumPage() {
                 <span className="font-bold text-sm tracking-wider uppercase">{plan.name}</span>
               </div>
               <div className="mb-1">
-                <span className="text-white font-['Orbitron'] font-bold text-3xl">{plan.price}</span>
+                <span className="text-white font-['Orbitron'] font-bold text-3xl">{formatPrice(plan)}</span>
                 <span className="text-gray-500 text-sm">{plan.period}</span>
               </div>
               <p className="text-xs text-gray-600">{plan.priceNote}</p>
@@ -265,7 +279,7 @@ export default function PremiumPage() {
               style={{ boxShadow:"0 0 40px rgba(229,9,20,0.4)", fontSize:"16px" }}>
               {busy
                 ? <><RefreshCw size={18} className="animate-spin"/>Processing…</>
-                : <><Crown size={18} fill="white"/>Get Premium — {PLANS.find(p=>p.id===selectedPlan)?.price}</>}
+                : <><Crown size={18} fill="white"/>Get Premium — {formatPrice(PLANS.find(p=>p.id===selectedPlan) || PLANS[1])}</>}
             </button>
             <div className="flex items-center justify-center gap-4 text-xs text-gray-600 mt-2">
               <span className="flex items-center gap-1"><Shield size={11}/>Secure checkout via Stripe</span>

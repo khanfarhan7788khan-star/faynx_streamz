@@ -44,14 +44,15 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
       catch (ex: any) { setErr(friendly(ex.code)); }
       finally { setBusy(false); } return;
     }
-    if (tab === "login" && authMethod === "phone") {
+    if (authMethod === "phone") {
       setBusy(true);
       try {
         if (confirmation) {
           if (!/^\d{6}$/.test(verificationCode)) { setErr("Enter the 6-digit verification code."); return; }
-          await completePhoneSignIn(confirmation, verificationCode);
+          await completePhoneSignIn(confirmation, verificationCode, name);
           router.push("/");
         } else {
+          if (tab === "signup" && !name.trim()) { setErr("Enter your name."); return; }
           if (!/^\+[1-9]\d{7,14}$/.test(phone.trim())) { setErr("Enter your phone number with country code, for example +14155552671."); return; }
           if (!recaptcha.current) {
             recaptcha.current = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
@@ -206,7 +207,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             )}
 
             <form onSubmit={submit} className="space-y-3.5">
-              {!reset && tab==="login" && (
+              {!reset && (
                 <div className="flex p-1 rounded-xl" style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
                   {(["email", "phone"] as const).map(method => (
                     <button key={method} type="button" onClick={() => { setAuthMethod(method); setConfirmation(null); clear(); }}
@@ -224,7 +225,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
                   <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" required disabled={busy} className="sv-input pl-10" />
                 </div>
               )}
-              {!reset && tab==="login" && authMethod==="phone" ? (
+              {!reset && authMethod==="phone" ? (
                 <>
                   <div className="relative">
                     <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />

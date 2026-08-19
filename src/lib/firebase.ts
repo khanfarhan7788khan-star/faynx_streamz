@@ -72,9 +72,10 @@ export const signInWithGoogle = async () => { const c = await signInWithPopup(au
 export const signInWithGithub = async () => { const c = await signInWithPopup(auth, githubProvider); await ensureDoc(c.user); return c.user; };
 export const sendPhoneCode = (phone: string, verifier: RecaptchaVerifier): Promise<ConfirmationResult> =>
   signInWithPhoneNumber(auth, phone, verifier);
-export const completePhoneSignIn = async (confirmation: ConfirmationResult, code: string) => {
+export const completePhoneSignIn = async (confirmation: ConfirmationResult, code: string, displayName?: string) => {
   const result = await confirmation.confirm(code);
-  await ensureDoc(result.user);
+  if (displayName?.trim()) await updateProfile(result.user, { displayName: displayName.trim() });
+  await ensureDoc(result.user, displayName);
   return result.user;
 };
 export const logout           = () => signOut(auth);
@@ -103,9 +104,6 @@ export const getPremiumData = async (uid: string): Promise<PremiumData | null> =
   const snap = await getDoc(doc(db, "users", uid));
   return snap.exists() ? (snap.data().premium || null) : null;
 };
-
-export const setPremium = async (uid: string, data: Partial<PremiumData>) =>
-  updateDoc(doc(db, "users", uid), { premium: data });
 
 export { onAuthStateChanged, onSnapshot, type User };
 

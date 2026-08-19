@@ -32,14 +32,25 @@ npm run dev                 # open http://localhost:3000
 
 ## 🔐 Enable Firebase Auth (one-time)
 
-**https://console.firebase.google.com** → project `faynx-streamx`:
+**https://console.firebase.google.com** → project `streamx-faynx-tech`:
 
 1. **Authentication → Sign-in method**
 2. Enable: **Email/Password** ✅
 3. Enable: **Google** ✅
 4. Enable: **GitHub** ✅
+5. Enable: **Phone** ✅ and add your deployed domain under **Authentication → Settings → Authorized domains**
    - Create OAuth App at github.com/settings/developers
    - Callback URL: `https://faynx-streamx.firebaseapp.com/__/auth/handler`
+
+## 💳 Premium payments
+
+Premium activation is performed only by the verified Stripe webhook. Configure these server-only Vercel variables:
+
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `FIREBASE_SERVICE_ACCOUNT_KEY`
+- `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_PRICE_LIFETIME`
+- Optional localized Stripe Price IDs using the `_INR`, `_EUR`, `_GBP`, `_AUD`, or `_CAD` suffixes
+
+The pricing endpoint detects India from the deployment country header and returns INR when an INR Price ID is configured. Other supported countries use their matching currency; USD is the fallback. The checkout route independently repeats this selection and ignores client-supplied price IDs or user IDs.
 
 ---
 

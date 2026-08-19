@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2023-10-16",
-});
-
-const PRICES: Record<string, string> = {
-  monthly:  process.env.STRIPE_PRICE_MONTHLY  || "",
-  yearly:   process.env.STRIPE_PRICE_YEARLY   || "",
-  lifetime: process.env.STRIPE_PRICE_LIFETIME || "",
-};
+import { getCurrencyFromRequest, getPriceId, stripe, type Plan } from "@/lib/stripe-pricing";
+import { verifyBearerToken } from "@/lib/firebase-admin";
 
 export async function POST(req: NextRequest) {
   try {
-    const { plan, userId, email } = await req.json();
-    if (!plan || !userId || !email) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+    const { plan } = await req.json() as { plan?: Plan };
+    if (!plan || !["monthly", "yearly", "lifetime"].includes(plan)) {
+      return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+    }
 
-    const priceId = PRICES[plan];
+    const decoded = await verifyBearerToken(req.headers.get("authorization"));
+    const currency = getCurrencyFromRequest(req);
+    const priceId = getPriceId(plan, currency);
     if (!priceId) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -28,10 +23,10 @@ export async function POST(req: NextRequest) {
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${appUrl}/premium/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${appUrl}/premium`,
-      customer_email: email,
-      metadata: { userId, plan },
+      customer_email: decoded.email,
+      metadata: { userId: decoded.uid, plan, currency },
       ...(isLifetime ? {} : {
-        subscription_data: { metadata: { userId, plan } },
+        subscription_data: { metadata: { userId: decoded.uid, plan, currency } },
       }),
     });
 
