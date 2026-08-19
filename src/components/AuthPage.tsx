@@ -1,9 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Mail, Lock, User, AlertCircle, ArrowRight, Zap, Github, Sparkles } from "lucide-react";
-import { signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword } from "@/lib/firebase";
+import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, ArrowRight, Zap, Github, Sparkles } from "lucide-react";
+import { auth, RecaptchaVerifier, signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword, sendPhoneCode, completePhoneSignIn } from "@/lib/firebase";
 
 const ERRS: Record<string, string> = {
   "auth/email-already-in-use": "This email is already registered.",
@@ -14,15 +14,24 @@ const ERRS: Record<string, string> = {
   "auth/too-many-requests": "Too many attempts. Please wait.",
   "auth/popup-closed-by-user": "Sign-in was cancelled.",
   "auth/invalid-credential": "Invalid email or password.",
+  "auth/invalid-phone-number": "Enter a valid phone number with country code, for example +14155552671.",
+  "auth/invalid-verification-code": "The verification code is invalid.",
+  "auth/code-expired": "The verification code has expired. Request a new code.",
+  "auth/quota-exceeded": "SMS quota exceeded. Please try again later.",
+  "auth/captcha-check-failed": "reCAPTCHA verification failed. Please try again.",
 };
 
 export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
   const router = useRouter();
   const [tab, setTab] = useState<"login"|"signup">(mode);
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState(""); const [verificationCode, setVerificationCode] = useState("");
+  const [authMethod, setAuthMethod] = useState<"email"|"phone">("email");
+  const [confirmation, setConfirmation] = useState<Awaited<ReturnType<typeof sendPhoneCode>> | null>(null);
   const [pass, setPass] = useState(""); const [conf, setConf] = useState("");
   const [showPw, setShowPw] = useState(false); const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [reset, setReset] = useState(false);
+  const recaptcha = useRef<RecaptchaVerifier | null>(null);
   const clear = () => { setErr(""); setOk(""); };
   const friendly = (code: string) => ERRS[code] || "Something went wrong. Please try again.";
 
@@ -34,6 +43,29 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
       try { await resetPassword(email); setOk("Reset link sent! Check your inbox."); }
       catch (ex: any) { setErr(friendly(ex.code)); }
       finally { setBusy(false); } return;
+    }
+    if (tab === "login" && authMethod === "phone") {
+      setBusy(true);
+      try {
+        if (confirmation) {
+          if (!/^\d{6}$/.test(verificationCode)) { setErr("Enter the 6-digit verification code."); return; }
+          await completePhoneSignIn(confirmation, verificationCode);
+          router.push("/");
+        } else {
+          if (!/^\+[1-9]\d{7,14}$/.test(phone.trim())) { setErr("Enter your phone number with country code, for example +14155552671."); return; }
+          if (!recaptcha.current) {
+            recaptcha.current = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+          }
+          setConfirmation(await sendPhoneCode(phone.trim(), recaptcha.current));
+          setOk("Verification code sent by SMS.");
+        }
+      } catch (ex: any) {
+        setErr(friendly(ex.code));
+        setConfirmation(null);
+        recaptcha.current?.clear();
+        recaptcha.current = null;
+      } finally { setBusy(false); }
+      return;
     }
     if (tab === "signup") {
       if (!name.trim()) { setErr("Enter your name."); return; }
@@ -174,17 +206,44 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             )}
 
             <form onSubmit={submit} className="space-y-3.5">
+              {!reset && tab==="login" && (
+                <div className="flex p-1 rounded-xl" style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
+                  {(["email", "phone"] as const).map(method => (
+                    <button key={method} type="button" onClick={() => { setAuthMethod(method); setConfirmation(null); clear(); }}
+                      className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all"
+                      style={{ background:authMethod===method ? "rgba(229,9,20,0.2)" : "transparent", color:authMethod===method ? "#ff6b6b" : "#6b7280" }}>
+                      {method === "email" ? <Mail size={13} /> : <Phone size={13} />}
+                      {method === "email" ? "Email" : "Phone"}
+                    </button>
+                  ))}
+                </div>
+              )}
               {!reset && tab==="signup" && (
                 <div className="relative">
                   <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
                   <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" required disabled={busy} className="sv-input pl-10" />
                 </div>
               )}
-              <div className="relative">
-                <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" required disabled={busy} className="sv-input pl-10" />
-              </div>
-              {!reset && (
+              {!reset && tab==="login" && authMethod==="phone" ? (
+                <>
+                  <div className="relative">
+                    <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                    <input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number (+1...)" required disabled={busy || !!confirmation} className="sv-input pl-10" />
+                  </div>
+                  {confirmation && (
+                    <div className="relative">
+                      <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                      <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={e=>setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit SMS code" required disabled={busy} className="sv-input pl-10" />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="relative">
+                  <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
+                  <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" required disabled={busy} className="sv-input pl-10" />
+                </div>
+              )}
+              {!reset && authMethod === "email" && (
                 <>
                   <div className="relative">
                     <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
@@ -211,10 +270,11 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
               <button type="submit" disabled={busy} className="btn-primary w-full mt-1">
                 {busy
                   ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Processing…</>
-                  : <>{reset ? "Send Reset Email" : tab==="login" ? "Sign In" : "Create Account"}<ArrowRight size={15} /></>}
+                  : <>{reset ? "Send Reset Email" : tab==="login" && authMethod==="phone" ? confirmation ? "Verify Code" : "Send SMS Code" : tab==="login" ? "Sign In" : "Create Account"}<ArrowRight size={15} /></>}
               </button>
               {reset && <button type="button" onClick={()=>{ setReset(false); clear(); }} className="w-full text-center text-sm text-gray-500 hover:text-white transition-colors py-1">← Back to sign in</button>}
             </form>
+            <div id="recaptcha-container" />
 
             {!reset && (
               <>

@@ -2,7 +2,8 @@ import { initializeApp, getApps } from "firebase/app";
 import {
   getAuth, GoogleAuthProvider, GithubAuthProvider,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signInWithPopup, signOut, sendPasswordResetEmail, updateProfile,
+  signInWithPopup, signInWithPhoneNumber, RecaptchaVerifier, signOut,
+  sendPasswordResetEmail, updateProfile, type ConfirmationResult,
   onAuthStateChanged, type User,
 } from "firebase/auth";
 import {
@@ -12,17 +13,19 @@ import {
 import type { WatchlistItem } from "@/types";
 
 const cfg = {
-  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDJ-xekgVrAwTzI_Mwskkff4QT1p_RYFzQ",
-  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "faynx-streamx.firebaseapp.com",
-  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "faynx-streamx",
-  storageBucket:     "faynx-streamx.appspot.com",
-  messagingSenderId: "000000000000",
-  appId:             "1:000000000000:web:000000000000",
+  apiKey:            process.env.NEXT_PUBLIC_FIREBASE_API_KEY      ?? "AIzaSyDuiIW_Q6Zb3b6ygl_XPbdd04aBzK-XKQw",
+  authDomain:        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN  ?? "streamx-faynx-tech.firebaseapp.com",
+  projectId:         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID   ?? "streamx-faynx-tech",
+  storageBucket:     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ?? "streamx-faynx-tech.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? "512984279547",
+  appId:             process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "1:512984279547:web:ddb948544b8d7c0b1cc35e",
+  measurementId:     process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ?? "G-WVSNEJ92D3",
 };
 
 const app  = getApps().length ? getApps()[0] : initializeApp(cfg);
 export const auth = getAuth(app);
 export const db   = getFirestore(app);
+export { RecaptchaVerifier };
 export const googleProvider = new GoogleAuthProvider();
 export const githubProvider = new GithubAuthProvider();
 
@@ -67,6 +70,13 @@ export const signUpWithEmail = async (email: string, password: string, name: str
 export const signInWithEmail  = async (email: string, password: string) => { const c = await signInWithEmailAndPassword(auth, email, password); return c.user; };
 export const signInWithGoogle = async () => { const c = await signInWithPopup(auth, googleProvider); await ensureDoc(c.user); return c.user; };
 export const signInWithGithub = async () => { const c = await signInWithPopup(auth, githubProvider); await ensureDoc(c.user); return c.user; };
+export const sendPhoneCode = (phone: string, verifier: RecaptchaVerifier): Promise<ConfirmationResult> =>
+  signInWithPhoneNumber(auth, phone, verifier);
+export const completePhoneSignIn = async (confirmation: ConfirmationResult, code: string) => {
+  const result = await confirmation.confirm(code);
+  await ensureDoc(result.user);
+  return result.user;
+};
 export const logout           = () => signOut(auth);
 export const resetPassword    = (email: string) => sendPasswordResetEmail(auth, email);
 
