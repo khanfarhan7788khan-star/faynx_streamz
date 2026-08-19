@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Search, X, Menu, Bookmark, LogIn, LogOut, User, ChevronDown, Film, Tv, Home, Zap, Crown, Shield, LayoutDashboard } from "lucide-react";
+import { Search, X, Menu, Bookmark, LogIn, LogOut, User, ChevronDown, Film, Tv, Home, Zap, Shield, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isAdmin } from "@/lib/firebase";
 import { logout } from "@/lib/firebase";
@@ -18,7 +18,7 @@ export default function Navbar() {
   const uRef    = useRef<HTMLDivElement>(null);
   const router  = useRouter();
   const path    = usePathname();
-  const { user, loading, isPremium } = useAuth();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 30);
@@ -96,34 +96,6 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* ── PREMIUM BUTTON — always visible ── */}
-        <Link href="/premium"
-          className="flex items-center gap-2 rounded-full font-bold text-[12px] sm:text-[13px] transition-all flex-shrink-0 ml-auto md:ml-2"
-          style={isPremium ? {
-            padding:"7px 14px",
-            background:"rgba(245,158,11,0.12)",
-            border:"1px solid rgba(245,158,11,0.4)",
-            color:"#fbbf24",
-            boxShadow:"0 0 16px rgba(245,158,11,0.15)",
-          } : {
-            padding:"7px 16px",
-            background:"linear-gradient(135deg,#e50914,#c50812)",
-            border:"1px solid rgba(229,9,20,0.5)",
-            color:"#fff",
-            boxShadow:"0 0 20px rgba(229,9,20,0.45), 0 2px 8px rgba(0,0,0,0.4)",
-          }}>
-          <Crown size={13} fill={isPremium ? "currentColor" : "white"}/>
-          <span className="hidden xs:inline sm:inline">
-            {isPremium ? "Premium ✓" : "Get Premium"}
-          </span>
-          {!isPremium && (
-            <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full font-black ml-0.5"
-              style={{ background:"rgba(255,255,255,0.2)" }}>
-              AD-FREE
-            </span>
-          )}
-        </Link>
-
         {/* Right side */}
         <div className="flex items-center gap-1.5 md:ml-auto">
 
@@ -170,12 +142,6 @@ export default function Navbar() {
                     {user.photoURL
                       ? <Image src={user.photoURL} alt="" width={28} height={28} className="object-cover w-full h-full" unoptimized/>
                       : initials}
-                    {isPremium && (
-                      <div className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center"
-                        style={{ background:"linear-gradient(135deg,#f59e0b,#d97706)", border:"1.5px solid #080808" }}>
-                        <Crown size={6} className="text-white" fill="white"/>
-                      </div>
-                    )}
                   </div>
                   <span className="hidden sm:block text-sm text-white font-medium max-w-[60px] truncate">
                     {user.displayName?.split(" ")[0] || "User"}
@@ -189,12 +155,6 @@ export default function Navbar() {
                     <div className="px-4 py-3" style={{ borderBottom:"1px solid rgba(229,9,20,0.08)" }}>
                       <div className="flex items-center gap-2 mb-0.5">
                         <p className="text-white font-semibold text-sm truncate">{user.displayName||"User"}</p>
-                        {isPremium && (
-                          <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
-                            style={{ background:"rgba(245,158,11,0.15)", color:"#fbbf24", border:"1px solid rgba(245,158,11,0.3)" }}>
-                            PREMIUM
-                          </span>
-                        )}
                       </div>
                       <p className="text-gray-500 text-xs truncate">{user.email}</p>
                     </div>
@@ -210,7 +170,6 @@ export default function Navbar() {
                     {[
                       { href:"/profile",  label:"My Profile",  icon:<User size={13}/>, highlight:false },
                       { href:"/watchlist",label:"My Watchlist", icon:<Bookmark size={13}/>, highlight:false },
-                      { href:"/premium",  label:isPremium?"Manage Premium":"⭐ Get Premium", icon:<Crown size={13}/>, highlight:!isPremium },
                     ].map(i=>(
                       <Link key={i.href} href={i.href}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-white/5"
@@ -259,21 +218,6 @@ export default function Navbar() {
                 <span style={{ color:"rgba(229,9,20,0.6)" }}>{i.icon}</span>{i.label}
               </Link>
             ))}
-
-            {/* Premium — big CTA in mobile */}
-            <Link href="/premium"
-              className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-sm mt-2"
-              style={{
-                background: isPremium
-                  ? "rgba(245,158,11,0.1)"
-                  : "linear-gradient(135deg,#e50914,#c50812)",
-                border: isPremium ? "1px solid rgba(245,158,11,0.3)" : "none",
-                color: isPremium ? "#fbbf24" : "#fff",
-                boxShadow: isPremium ? "none" : "0 0 20px rgba(229,9,20,0.4)",
-              }}>
-              <Crown size={16} fill={isPremium?"currentColor":"white"}/>
-              {isPremium ? "Premium Plan — Active ✓" : "⚡ Get Premium — Remove All Ads"}
-            </Link>
 
             <div style={{ height:1, background:"rgba(229,9,20,0.08)", margin:"6px 0" }}/>
             {user ? (

@@ -16,6 +16,13 @@ const nextConfig = {
     missingSuspenseWithCSRBailout: false,
   },
 
+  async redirects() {
+    return [
+      { source: "/premium", destination: "/", permanent: false },
+      { source: "/premium/success", destination: "/", permanent: false },
+    ];
+  },
+
   // Headers for security + Stripe webhooks
   async headers() {
     return [
