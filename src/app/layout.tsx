@@ -136,11 +136,10 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* Google AdSense */}
-        <Script
+        <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3905506819265768"
           crossOrigin="anonymous"
-          strategy="afterInteractive"
         />
 
         {/* Browser / Windows theme */}
