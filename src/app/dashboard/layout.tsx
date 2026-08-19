@@ -28,12 +28,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (!loading) {
       if (!user) { router.push("/login?next=/dashboard"); return; }
-      if (!isAdmin(user.email)) { router.push("/"); return; }
+      if (!isAdmin(user.email)) { setAuthorized(false); return; }
       setAuthorized(true);
     }
   }, [user, loading, router]);
 
-  if (loading || !authorized) return (
+  if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background:"#080808" }}>
       <div className="flex flex-col items-center gap-4">
         <div className="relative w-14 h-14">
@@ -41,6 +41,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="absolute inset-0 rounded-full border-t-2 animate-spin" style={{ borderColor:"#e50914" }}/>
         </div>
         <span className="font-['Orbitron'] text-xs tracking-widest text-red-500">VERIFYING ACCESS</span>
+      </div>
+    </div>
+  );
+
+  if (!user) return null;
+  if (!authorized) return (
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background:"#080808" }}>
+      <div className="max-w-md text-center rounded-2xl p-8" style={{ background:"rgba(14,14,14,.95)", border:"1px solid rgba(229,9,20,.25)" }}>
+        <Shield size={28} className="mx-auto mb-4 text-red-400" />
+        <h1 className="text-xl font-bold text-white mb-2">Dashboard access denied</h1>
+        <p className="text-sm text-gray-400 mb-5">Sign in with an authorized admin email, then open the dashboard again.</p>
+        <div className="flex justify-center gap-3">
+          <Link href="/" className="btn-ghost">Back to site</Link>
+          <button onClick={async () => { await logout(); router.push("/login"); }} className="btn-primary">Switch account</button>
+        </div>
       </div>
     </div>
   );

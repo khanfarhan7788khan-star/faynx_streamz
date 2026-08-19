@@ -15,7 +15,7 @@ export default async function MoviesPage({ searchParams }: { searchParams: any }
     else                             { data = await tmdb.movies.popular(page);       title = "Popular Movies"; }
   } catch { data = { results: [], total_pages: 1 }; }
   const items = (data.results || []).map((m: any) => ({ id:m.id, title:m.title, posterPath:m.poster_path, rating:m.vote_average, year:m.release_date?.split("-")[0], mediaType:"movie" as const }));
-  const base = gId ? `/movies?filter=genre&genre=${gId}&genreName=${gName}` : `/movies?filter=${filter}`;
+  const base = gId ? `/movies?filter=genre&genre=${gId}&genreName=${encodeURIComponent(gName)}` : `/movies?filter=${encodeURIComponent(filter)}`;
   return <BrowsePage title={title} items={items} currentPage={page} totalPages={Math.min(data.total_pages||1,20)} baseHref={base}
     filters={[
       {label:"Popular",     href:"/movies?filter=popular",     active:filter==="popular"&&!gId},

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
@@ -20,13 +20,16 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   keywords: ["streaming", "movies", "tv shows", "watch online", "faynx", "streamx", "free streaming"],
-  themeColor: "#e50914",
   openGraph: {
     title: "FAYNX STREAMX",
     description: "Premium free streaming — Movies & TV Shows in HD",
     type: "website",
     siteName: "FAYNX STREAMX",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#e50914",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

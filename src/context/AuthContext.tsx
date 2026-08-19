@@ -32,20 +32,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let unsubFS: () => void;
     const unsubAuth = onAuthStateChanged(auth, async u => {
-      setUser(u); setLoading(false);
+      setUser(u); setLoading(true);
       if (unsubFS) unsubFS();
-      if (u) {
-        try { setWL(await getWatchlist(u.uid)); } catch {}
-        try { setPremium(await getPremiumData(u.uid)); } catch {}
-        try {
-          unsubFS = onSnapshot(doc(db, "users", u.uid), snap => {
-            if (snap.exists()) {
-              setWL(snap.data().watchlist || []);
-              setPremium(snap.data().premium || null);
-            }
-          }, () => {});
-        } catch {}
-      } else { setWL([]); setPremium(null); }
+      if (!u) {
+        setWL([]); setPremium(null); setLoading(false);
+        return;
+      }
+
+      try { setWL(await getWatchlist(u.uid)); } catch {}
+      try { setPremium(await getPremiumData(u.uid)); } catch {}
+      try {
+        unsubFS = onSnapshot(doc(db, "users", u.uid), snap => {
+          if (snap.exists()) {
+            setWL(snap.data().watchlist || []);
+            setPremium(snap.data().premium || null);
+          }
+        }, () => {});
+      } catch {}
+      setLoading(false);
     });
     return () => { unsubAuth(); if (unsubFS) unsubFS(); };
   }, []);
