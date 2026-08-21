@@ -1,10 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Zap } from "lucide-react";
 
 interface Props {
   slot?: "top" | "bottom" | "sidebar";
   className?: string;
+}
+
+declare global {
+  interface Window {
+    adsbygoogle: unknown[];
+  }
 }
 
 export default function AdBanner({ slot = "bottom", className = "" }: Props) {
@@ -14,6 +20,20 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
 
   const isTop     = slot === "top";
   const isSidebar = slot === "sidebar";
+  const adSlot = slot === "top"
+    ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP || process.env.NEXT_PUBLIC_ADSENSE_SLOT
+    : slot === "bottom"
+      ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM || process.env.NEXT_PUBLIC_ADSENSE_SLOT
+      : process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || process.env.NEXT_PUBLIC_ADSENSE_SLOT;
+
+  useEffect(() => {
+    if (!adSlot) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // AdSense can reject a unit while the site is under review.
+    }
+  }, [adSlot]);
 
   return (
     <div className={`relative overflow-hidden ${className}`}
@@ -36,19 +56,17 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
 
       {/* Ad content — placeholder for your real ad network */}
       <div className={`flex ${isSidebar ? "flex-col" : "flex-row"} items-center gap-4 px-4 pt-7 pb-4`}>
-        {/* Simulated ad space */}
+          {/* AdSense unit; slot IDs are supplied through public environment variables. */}
         <div className="flex-1 flex items-center justify-center rounded-xl min-h-[60px] w-full"
           style={{ background:"rgba(255,255,255,0.02)", border:"1px dashed rgba(255,255,255,0.06)" }}>
-          {/* 
-            REPLACE THIS DIV CONTENTS with your actual ad network code:
-            - Google AdSense: <ins class="adsbygoogle" ...>
-            - PropellerAds, PopAds, etc.
-            For now shows an ad placeholder
-          */}
-          <div className="text-center py-4 px-3">
-            <p className="text-gray-600 text-xs mb-1">Your ad network code goes here</p>
-            <p className="text-gray-700 text-[10px]">e.g. Google AdSense, PropellerAds</p>
-          </div>
+          {adSlot ? (
+            <ins className="adsbygoogle block w-full"
+              style={{ minHeight: isSidebar ? 250 : 90 }}
+              data-ad-client="ca-pub-3905506819265768"
+              data-ad-slot={adSlot}
+              data-ad-format="auto"
+              data-full-width-responsive="true" />
+          ) : null}
         </div>
 
       </div>
