@@ -168,6 +168,8 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
 
+        
+
         <AuthProvider>
           <div className="relative min-h-screen">
             {/* =========================================
