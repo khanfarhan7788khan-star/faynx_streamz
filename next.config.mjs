@@ -12,9 +12,7 @@ const nextConfig = {
   // Prevent stale chunk errors after new deployments
   generateBuildId: async () => `build-${Date.now()}`,
 
-  experimental: {
-    missingSuspenseWithCSRBailout: false,
-  },
+  experimental: {},
 
   async redirects() {
     return [

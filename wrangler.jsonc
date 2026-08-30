@@ -1,0 +1,21 @@
+{
+  "$schema": "https://types.cloudflare.workers.dev/wrangler.json",
+  "name": "faynx-streamz",
+  "main": ".wrangler/tmp/bundle_6dae99e73dce2a4c/index.js",
+  "site": {
+    "bucket": ".open-next/static"
+  },
+  "build": {
+    "command": "opennextjs-cloudflare build",
+    "cwd": "./",
+    "watch_paths": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx", "public/**/*"]
+  },
+  "env": {
+    "production": {}
+  },
+  "observability": {
+    "enabled": true
+  },
+  "compatibility_date": "2026-08-28",
+  "node_compat": true
+}

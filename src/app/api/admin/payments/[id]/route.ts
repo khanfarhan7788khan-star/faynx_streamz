@@ -10,7 +10,8 @@ function makeCode() {
   return `FAYNX-${value.slice(0, 4)}-${value.slice(4, 8)}-${value.slice(8, 12)}`;
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params: rawParams }: { params: Promise<{ id: string }> }) {
+  const params = await rawParams;
   try {
     const admin = await verifyAdminBearerToken(req.headers.get("authorization"));
     const { action } = await req.json();
