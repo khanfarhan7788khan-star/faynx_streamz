@@ -7,8 +7,7 @@
   },
   "build": {
     "command": "opennextjs-cloudflare build",
-    "cwd": "./",
-    "watch_paths": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx", "public/**/*"]
+    "cwd": "./"
   },
   "env": {
     "production": {}
@@ -17,5 +16,5 @@
     "enabled": true
   },
   "compatibility_date": "2026-08-28",
-  "node_compat": true
+  "nodejs_compat": true
 }
