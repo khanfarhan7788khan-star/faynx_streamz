@@ -1,7 +1,7 @@
 {
   "$schema": "https://types.cloudflare.workers.dev/wrangler.json",
   "name": "faynx-streamz",
-  "main": ".wrangler/tmp/bundle_6dae99e73dce2a4c/index.js",
+  "main": ".open-next/worker.js",
   "site": {
     "bucket": ".open-next/static"
   },
