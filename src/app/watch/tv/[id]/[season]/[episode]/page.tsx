@@ -8,13 +8,29 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Star, Calendar } from "lucide-react";
 
-export async function generateMetadata({ params }: any) {
-  try { const s = await tmdb.tv.details(Number(params.id)); return { title:`Watch ${s.name} S${params.season}E${params.episode}` }; }
-  catch { return { title:"Watch" }; }
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string; season: string; episode: string }>;
+}) {
+  try {
+    const { id, season, episode } = await params;
+    const s = await tmdb.tv.details(Number(id));
+    return { title: `Watch ${s.name} S${season}E${episode}` };
+  } catch {
+    return { title: "Watch" };
+  }
 }
 
-export default async function WatchTV({ params }: { params:{ id:string; season:string; episode:string } }) {
-  const id=Number(params.id), season=Number(params.season), episode=Number(params.episode);
+export default async function WatchTV({
+  params,
+}: {
+  params: Promise<{ id: string; season: string; episode: string }>;
+}) {
+  const { id: idParam, season: seasonParam, episode: episodeParam } = await params;
+  const id = Number(idParam),
+    season = Number(seasonParam),
+    episode = Number(episodeParam);
   if (isNaN(id)||isNaN(season)||isNaN(episode)) notFound();
   const [show,seasonData,recs] = await Promise.all([
     tmdb.tv.details(id), tmdb.tv.season(id,season), tmdb.tv.recommendations(id),

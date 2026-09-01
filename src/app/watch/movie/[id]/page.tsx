@@ -7,13 +7,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
 
-export async function generateMetadata({ params }: any) {
-  try { const m = await tmdb.movies.details(Number(params.id)); return { title: `Watch ${m.title}` }; }
-  catch { return { title: "Watch" }; }
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  try {
+    const { id } = await params;
+    const m = await tmdb.movies.details(Number(id));
+    return { title: `Watch ${m.title}` };
+  } catch {
+    return { title: "Watch" };
+  }
 }
 
-export default async function WatchMovie({ params }: { params: { id: string } }) {
-  const id = Number(params.id);
+export default async function WatchMovie({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: idParam } = await params;
+  const id = Number(idParam);
   if (isNaN(id)) notFound();
   const [movie, recs] = await Promise.all([tmdb.movies.details(id), tmdb.movies.recommendations(id)]);
   const rt = movie.runtime ? `${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m` : null;
