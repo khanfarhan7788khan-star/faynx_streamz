@@ -9,12 +9,12 @@
     "command": "opennextjs-cloudflare build",
     "cwd": "./"
   },
-  "env": {
-    "production": {}
-  },
+  "compatibility_date": "2026-08-28",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true
   },
-  "compatibility_date": "2026-08-28",
-  "nodejs_compat": true
+  "env": {
+    "production": {}
+  }
 }
