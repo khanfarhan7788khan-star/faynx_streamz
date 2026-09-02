@@ -16,8 +16,6 @@ declare global {
 export default function AdBanner({ slot = "bottom", className = "" }: Props) {
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed) return null;
-
   const isTop     = slot === "top";
   const isSidebar = slot === "sidebar";
   const adSlot = slot === "top"
@@ -34,6 +32,8 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
       // AdSense can reject a unit while the site is under review.
     }
   }, [adSlot]);
+
+  if (!adSlot || dismissed) return null;
 
   return (
     <div className={`relative overflow-hidden ${className}`}

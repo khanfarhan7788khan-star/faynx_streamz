@@ -3,7 +3,6 @@ import { tmdb, posterUrl } from "@/lib/tmdb";
 import EmbedPlayer from "@/components/EmbedPlayer";
 import TVEpisodeNav from "@/components/TVEpisodeNav";
 import WatchSidebar from "@/components/WatchSidebar";
-import { AdOverlay } from "@/components/AdBanner";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Star, Calendar } from "lucide-react";
@@ -53,11 +52,6 @@ export default async function WatchTV({
             <EmbedPlayer tmdbId={id} mediaType="tv" season={season} episode={episode}
               title={`${show.name} S${season}E${episode}`}
               posterPath={show.poster_path} backdropPath={show.backdrop_path} episodeName={ep?.name}/>
-
-            {/* Ad overlay — hidden for premium users */}
-            <div className="mt-3">
-              <AdOverlay/>
-            </div>
 
             <div className="mt-3 p-5 rounded-2xl"
               style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.12)" }}>

@@ -50,6 +50,8 @@ export default async function TVDetail({
 
   const mainS = (show.seasons || []).filter((s) => s.season_number > 0);
   const specials = (show.seasons || []).filter((s) => s.season_number === 0);
+  const firstSeason = mainS[0];
+  const firstEpisode = firstSeason?.episode_count ? 1 : null;
 
   return (
     <div className="min-h-screen">
@@ -223,9 +225,12 @@ export default async function TVDetail({
             )}
 
             <div className="flex items-center gap-3 flex-wrap">
-              <Link href={`/watch/tv/${id}/1/1`} className="btn-primary">
+              <Link
+                href={firstSeason && firstEpisode ? `/watch/tv/${id}/${firstSeason.season_number}/${firstEpisode}` : `#seasons`}
+                className="btn-primary"
+              >
                 <Play size={17} fill="white" />
-                Watch S1E1
+                {firstSeason && firstEpisode ? `Watch S${firstSeason.season_number}E${firstEpisode}` : "Choose Episode"}
               </Link>
 
               <WatchlistButton
@@ -251,7 +256,7 @@ export default async function TVDetail({
         </div>
 
         {[...mainS, ...specials].length > 0 && (
-          <section className="mt-12">
+          <section id="seasons" className="mt-12">
             <div className="flex items-center gap-3 mb-5">
               <div
                 className="w-1 h-5 rounded-full"

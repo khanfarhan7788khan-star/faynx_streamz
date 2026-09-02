@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import Link from "next/link";
 import "./globals.css";
 
@@ -123,6 +122,7 @@ const footerColumns = [
       ["Sign Up", "/signup"],
       ["Profile", "/profile"],
       ["Watchlist", "/watchlist"],
+      ["Telegram", "https://t.me/faynx_me"],
     ],
   },
 ] as const;
@@ -160,16 +160,6 @@ export default function RootLayout({
           margin: 0,
         }}
       >
-        {/* FAYNX Advertisement Script */}
-        <Script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="270463"
-          data-cfasync="false"
-          strategy="afterInteractive"
-        />
-
-        
-
         <AuthProvider>
           <div className="relative min-h-screen">
             {/* =========================================
@@ -337,6 +327,24 @@ export default function RootLayout({
                 </div>
               </div>
             </footer>
+
+            <a
+              className="telegram-float"
+              href="https://t.me/faynx_me"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Need Help? Contact us on Telegram"
+              title="Need help? Contact us on Telegram"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M21.9 3.7 18.6 20c-.25 1.15-.9 1.44-1.82.9l-5.03-3.71-2.43 2.34c-.27.27-.5.5-1.03.5l.37-5.12 9.32-8.42c.4-.37-.09-.57-.62-.2L5.82 13.62.86 12.07c-1.08-.34-1.1-1.08.23-1.58L20.46 3c.91-.34 1.7.2 1.44.7Z" />
+              </svg>
+              <span>Need Help?</span>
+            </a>
           </div>
         </AuthProvider>
       </body>

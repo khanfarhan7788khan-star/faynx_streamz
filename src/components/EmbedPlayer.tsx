@@ -4,9 +4,7 @@ import { AlertCircle, RefreshCw, ChevronDown, ExternalLink, Server, Zap, Setting
 import { useContinueWatching } from "@/hooks/useContinueWatching";
 import type { MediaType } from "@/types";
 
-// ── REAL servers only — correct embed URLs, no fake language labels ──────────
-// Language servers use autoembed.co dubLang param (actual dubbed content)
-// English servers are verified embed endpoints
+// Configured embed endpoints. An iframe load does not verify playback.
 
 const SERVERS = [
   // ── English / Multi-language servers ──
@@ -95,7 +93,8 @@ const SERVERS = [
     tv:(id:number,s:number,e:number)=>`https://autoembed.co/tv/tmdb/${id}-${s}-${e}?dubLang=pl` },
 ] as const;
 
-type Server = typeof SERVERS[number];
+const ACTIVE_SERVERS = SERVERS.filter(s => s.lang === "EN");
+type Server = typeof ACTIVE_SERVERS[number];
 
 interface Props {
   tmdbId: number;
@@ -108,11 +107,10 @@ interface Props {
   episodeName?: string;
 }
 
-const QUICK = ["nxshaspace","vidsrc","autoembed","vidlink","hindi","tamil","french"];
+const QUICK = ["nxshaspace","vidsrc","autoembed","vidlink"];
 const LANG_TABS = [
   { id:"ALL",  label:"🌐 All" },
   { id:"EN",   label:"🇺🇸 English" },
-  { id:"LANG", label:"🌍 Dubbed" },
 ];
 
 export default function EmbedPlayer({
@@ -128,10 +126,11 @@ export default function EmbedPlayer({
   const [langTab, setLangTab]       = useState("ALL");
   const [key, setKey]               = useState(0);
   const [loadTimeout, setLoadTimeout] = useState<ReturnType<typeof setTimeout>|null>(null);
+  const failedServers = useRef(new Set<string>());
   const ref  = useRef<HTMLDivElement>(null);
   const { add: addCW } = useContinueWatching();
 
-  const current = (SERVERS.find(s => s.id === serverId) ?? SERVERS[0]) as Server;
+  const current = (ACTIVE_SERVERS.find(s => s.id === serverId) ?? ACTIVE_SERVERS[0]) as Server;
   const url = mediaType === "movie"
     ? current.movie(tmdbId)
     : current.tv(tmdbId, season, episode);
@@ -174,9 +173,10 @@ export default function EmbedPlayer({
   }, [key]);
 
   const autoFailover = useCallback(() => {
-    const currentServer = SERVERS.find(s => s.id === serverId) ?? SERVERS[0];
-    const sameLang = SERVERS.filter(s => s.lang === currentServer.lang && s.id !== serverId);
-    const anyOther = SERVERS.filter(s => s.id !== serverId);
+    failedServers.current.add(serverId);
+    const currentServer = ACTIVE_SERVERS.find(s => s.id === serverId) ?? ACTIVE_SERVERS[0];
+    const sameLang = ACTIVE_SERVERS.filter(s => s.lang === currentServer.lang && !failedServers.current.has(s.id));
+    const anyOther = ACTIVE_SERVERS.filter(s => !failedServers.current.has(s.id));
     const next = sameLang[0] ?? anyOther[0];
     if (next) {
       setAutoFailed(true);
@@ -186,11 +186,14 @@ export default function EmbedPlayer({
       setFailCount(c => c + 1);
       setKey(k => k + 1);
       setTimeout(() => setAutoFailed(false), 3000);
+    } else {
+      setAutoFailed(false);
     }
   }, [serverId]);
 
   const pick = (id: string) => {
     if (loadTimeout) clearTimeout(loadTimeout);
+    failedServers.current.delete(id);
     setServerId(id); setLoading(true); setError(false);
     setPanel("none"); setKey(k => k + 1); setFailCount(0);
   };
@@ -212,9 +215,7 @@ export default function EmbedPlayer({
     autoFailover();
   };
 
-  const filtered = langTab === "ALL" ? [...SERVERS]
-    : langTab === "EN" ? SERVERS.filter(s => s.lang === "EN")
-    : SERVERS.filter(s => s.lang !== "EN");
+  const filtered = [...ACTIVE_SERVERS];
 
   return (
     <div className="rounded-2xl overflow-visible shadow-2xl relative"
@@ -243,7 +244,7 @@ export default function EmbedPlayer({
           )}
           {!loading && !error && !autoFailed && (
             <span className="hidden sm:flex items-center gap-1 text-[10px] font-bold text-green-400">
-              <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"/>LIVE
+              <span className="w-1.5 h-1.5 bg-green-400 rounded-full"/>LOADED
             </span>
           )}
           {failCount > 0 && (
@@ -332,7 +333,7 @@ export default function EmbedPlayer({
 
               <div className="px-4 py-2.5 text-[10px] text-gray-600 flex items-center justify-between"
                 style={{ borderTop:"1px solid rgba(229,9,20,0.08)" }}>
-                <span>{SERVERS.length} servers · auto-switches on failure</span>
+                <span>{ACTIVE_SERVERS.length} configured servers · auto-switches on load failure</span>
                 <a href={url} target="_blank" rel="noopener noreferrer"
                   className="flex items-center gap-1 text-red-500 hover:text-red-400 transition-colors">
                   <ExternalLink size={9}/>Open tab
@@ -359,22 +360,7 @@ export default function EmbedPlayer({
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
-                    { id:"nxshaspace", flag:"🇺🇸", label:"English (Default)" },
-                    { id:"hindi",      flag:"🇮🇳", label:"Hindi Dub" },
-                    { id:"tamil",      flag:"🇮🇳", label:"Tamil Dub" },
-                    { id:"telugu",     flag:"🇮🇳", label:"Telugu Dub" },
-                    { id:"french",     flag:"🇫🇷", label:"French Dub" },
-                    { id:"spanish",    flag:"🇪🇸", label:"Spanish Dub" },
-                    { id:"german",     flag:"🇩🇪", label:"German Dub" },
-                    { id:"arabic",     flag:"🇸🇦", label:"Arabic Dub" },
-                    { id:"portuguese", flag:"🇧🇷", label:"Portuguese" },
-                    { id:"russian",    flag:"🇷🇺", label:"Russian Dub" },
-                    { id:"italian",    flag:"🇮🇹", label:"Italian Dub" },
-                    { id:"japanese",   flag:"🇯🇵", label:"Japanese" },
-                    { id:"turkish",    flag:"🇹🇷", label:"Turkish Dub" },
-                    { id:"korean",     flag:"🇰🇷", label:"Korean" },
-                    { id:"thai",       flag:"🇹🇭", label:"Thai Dub" },
-                    { id:"polish",     flag:"🇵🇱", label:"Polish Dub" },
+                    { id:"nxshaspace", flag:"🌐", label:"Original audio" },
                   ].map(opt => (
                     <button key={opt.id} onClick={() => pick(opt.id)}
                       className="flex items-center gap-2 px-2.5 py-2 text-[11px] font-medium rounded-xl text-left transition-all"
@@ -422,7 +408,7 @@ export default function EmbedPlayer({
           </div>
         )}
 
-        {/* Error — auto-failover triggers, show briefly */}
+        {/* Error — show a clear empty state after all configured endpoints fail */}
         {error && !loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center z-10 gap-4 px-8 text-center"
             style={{ background:"#080808" }}>
@@ -431,11 +417,17 @@ export default function EmbedPlayer({
               <AlertCircle size={26} style={{ color:"#ff4444" }}/>
             </div>
             <div>
-              <p className="font-['Orbitron'] text-sm tracking-widest text-white mb-1">SWITCHING SERVER…</p>
-              <p className="text-gray-400 text-sm">{current.name} failed. Trying next server automatically.</p>
+              <p className="font-['Orbitron'] text-sm tracking-widest text-white mb-1">
+                {failedServers.current.size >= ACTIVE_SERVERS.length ? "NO AVAILABLE SERVER" : "SWITCHING SERVER…"}
+              </p>
+              <p className="text-gray-400 text-sm">
+                {failedServers.current.size >= ACTIVE_SERVERS.length
+                  ? "No available server found right now. Please try again later."
+                  : `${current.name} failed. Trying another configured server.`}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2 justify-center">
-              {SERVERS.filter(s => s.id !== serverId && s.lang === current.lang).slice(0, 3).map(s => (
+              {failedServers.current.size < ACTIVE_SERVERS.length && ACTIVE_SERVERS.filter(s => s.id !== serverId && s.lang === current.lang && !failedServers.current.has(s.id)).slice(0, 3).map(s => (
                 <button key={s.id} onClick={() => pick(s.id)}
                   className="flex items-center gap-2 px-4 py-2 text-sm rounded-xl font-semibold text-white transition-all"
                   style={{ background:"rgba(229,9,20,0.15)", border:"1px solid rgba(229,9,20,0.3)" }}>
@@ -463,7 +455,7 @@ export default function EmbedPlayer({
         style={{ background:"rgba(10,10,10,0.98)", borderTop:"1px solid rgba(229,9,20,0.1)" }}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[9px] font-bold uppercase tracking-widest mr-1" style={{ color:"rgba(229,9,20,0.4)" }}>Quick:</span>
-          {SERVERS.filter(s => QUICK.includes(s.id)).map(s => (
+          {ACTIVE_SERVERS.filter(s => QUICK.includes(s.id)).map(s => (
             <button key={s.id} onClick={() => pick(s.id)}
               className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all"
               style={{

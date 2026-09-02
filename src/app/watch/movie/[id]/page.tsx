@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { tmdb, posterUrl } from "@/lib/tmdb";
+import { uniqueMovieRecommendations } from "@/lib/recommendations";
 import EmbedPlayer from "@/components/EmbedPlayer";
 import WatchSidebar from "@/components/WatchSidebar";
-import { AdOverlay } from "@/components/AdBanner";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
@@ -29,10 +29,14 @@ export default async function WatchMovie({
   const { id: idParam } = await params;
   const id = Number(idParam);
   if (isNaN(id)) notFound();
-  const [movie, recs] = await Promise.all([tmdb.movies.details(id), tmdb.movies.recommendations(id)]);
+  const [movie, recs] = await Promise.all([
+    tmdb.movies.details(id),
+    tmdb.movies.recommendations(id).catch(() => null),
+  ]);
+  const recommendedMovies = uniqueMovieRecommendations(recs?.results, id);
   const rt = movie.runtime ? `${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m` : null;
   const year = movie.release_date?.split("-")[0] ?? "";
-  const sidebarItems = recs.results.slice(0,18).map((rec: any) => ({
+  const sidebarItems = recommendedMovies.map((rec) => ({
     id: rec.id, title: rec.title, posterPath: rec.poster_path,
     voteAverage: rec.vote_average, year: rec.release_date?.split("-")[0]??"",
     overview: rec.overview??"", mediaType: "movie" as const,
@@ -48,11 +52,6 @@ export default async function WatchMovie({
           <div>
             <EmbedPlayer tmdbId={id} mediaType="movie" title={movie.title}
               posterPath={movie.poster_path} backdropPath={movie.backdrop_path}/>
-
-            {/* Ad overlay — hidden for premium users */}
-            <div className="mt-3">
-              <AdOverlay/>
-            </div>
 
             <div className="mt-3 p-5 rounded-2xl"
               style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.12)" }}>
@@ -78,7 +77,7 @@ export default async function WatchMovie({
             </div>
           </div>
           <div>
-            <h2 className="text-xs font-bold font-['Orbitron'] tracking-[0.15em] uppercase mb-3" style={{ color:"rgba(229,9,20,0.6)" }}>More Like This</h2>
+            <h2 className="text-xs font-bold font-['Orbitron'] tracking-[0.15em] uppercase mb-3" style={{ color:"rgba(229,9,20,0.6)" }}>You May Also Like</h2>
             <WatchSidebar items={sidebarItems} mediaType="movie"/>
           </div>
         </div>

@@ -19,6 +19,7 @@ export default function Navbar() {
   const router  = useRouter();
   const path    = usePathname();
   const { user, loading } = useAuth();
+  const isAuthRoute = path === "/login" || path === "/signup";
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 30);
@@ -34,6 +35,8 @@ export default function Navbar() {
     document.addEventListener("mousedown", fn);
     return () => document.removeEventListener("mousedown", fn);
   }, []);
+
+  if (isAuthRoute) return null;
 
   const doSearch = (e: React.FormEvent) => {
     e.preventDefault();

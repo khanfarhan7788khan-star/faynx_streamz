@@ -11,6 +11,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { tmdb, backdropUrl, posterUrl, profileUrl } from "@/lib/tmdb";
+import { uniqueMovieRecommendations } from "@/lib/recommendations";
 import MediaRow from "@/components/MediaRow";
 import WatchlistButton from "@/components/WatchlistButton";
 
@@ -42,8 +43,9 @@ export default async function MovieDetail({
     tmdb.movies.details(id),
     tmdb.movies.credits(id),
     tmdb.movies.videos(id),
-    tmdb.movies.recommendations(id),
+    tmdb.movies.recommendations(id).catch(() => null),
   ]);
+  const recommendedMovies = uniqueMovieRecommendations(recs?.results, id);
 
   const directors = credits.crew.filter((c) => c.job === "Director");
 
@@ -363,11 +365,11 @@ export default async function MovieDetail({
         )}
 
         {/* Recommendations */}
-        {recs.results.length > 0 && (
+        {recommendedMovies.length > 0 && (
           <div className="mt-6">
             <MediaRow
-              title="More Like This"
-              items={recs.results.slice(0, 20).map((m: any) => ({
+              title="Recommended for You"
+              items={recommendedMovies.map((m) => ({
                 id: m.id,
                 title: m.title,
                 posterPath: m.poster_path,

@@ -1,6 +1,9 @@
-self.options = {
-    domain: "5gvci.com",
-    zoneId: 11591728,
-};
-self.lary = "";
-importScripts("https://5gvci.com/act/files/service-worker.min.js?r=sw");
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        Promise.all([
+            self.registration.unregister(),
+            caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))),
+        ])
+    );
+});
