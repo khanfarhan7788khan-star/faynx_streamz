@@ -160,7 +160,14 @@ export default function RootLayout({
           name="msapplication-TileColor"
           content="#e50914"
         />
-      </head>
+
+         {/* ProfitOn domain verification */}
+  <meta
+    name="profiton-domain-verification"
+    content="936bbcae29b2843c1804989bb33afef33e85c643036852c324523733e5a67d1a"
+  />
+</head>
+
 
       <body
         style={{
