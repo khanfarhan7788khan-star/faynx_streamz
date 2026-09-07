@@ -3,7 +3,7 @@ import { useState, useCallback } from "react";
 import { Server, RefreshCw, CheckCircle, XCircle, Clock, ExternalLink, Zap, Globe, AlertTriangle } from "lucide-react";
 
 const SERVERS = [
-  { id:"nxshaspace", name:"NXSha Pro",    url:"https://nxsha.space",               embed:(id:number)=>`https://nxsha.space/embed/movie/${id}`,                 flag:"🇺🇸", priority:1, recommended:true },
+  { id:"nxshaspace", name:"NXSha Pro",    url:"https://web.nxsha.app",             embed:(id:number)=>`https://web.nxsha.app/embed/movie/${id}?color=%23750000`, flag:"🇺🇸", priority:1, recommended:true },
   { id:"vidsrc",     name:"VidSrc",       url:"https://vidsrc.to",                 embed:(id:number)=>`https://vidsrc.to/embed/movie/${id}`,                   flag:"🇺🇸", priority:2, recommended:true },
   { id:"autoembed",  name:"AutoEmbed",    url:"https://autoembed.co",              embed:(id:number)=>`https://autoembed.co/movie/tmdb/${id}`,                  flag:"🇺🇸", priority:3, recommended:true },
   { id:"vidsrc2",    name:"VidSrc 2",     url:"https://vidsrc.me",                 embed:(id:number)=>`https://vidsrc.me/embed/movie?tmdb=${id}`,               flag:"🇺🇸", priority:4, recommended:false },

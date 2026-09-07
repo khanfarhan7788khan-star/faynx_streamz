@@ -28,6 +28,12 @@ body {
   overflow-x: hidden;
 }
 
+button, a, input, select, textarea { min-width: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 3px;
+}
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width:4px; height:4px; }
 ::-webkit-scrollbar-track { background:transparent; }
@@ -46,8 +52,8 @@ body {
 /* ── Hero gradient ── */
 .hero-grad {
   background:
-    linear-gradient(to right, rgba(8,8,8,0.97) 0%, rgba(8,8,8,0.65) 45%, rgba(8,8,8,0.05) 100%),
-    linear-gradient(to top,   rgba(8,8,8,1)    0%, rgba(8,8,8,0.55) 30%, transparent 65%);
+    linear-gradient(to right, rgba(8,8,8,0.88) 0%, rgba(8,8,8,0.48) 45%, rgba(8,8,8,0.04) 100%),
+    linear-gradient(to top,   rgba(8,8,8,0.98) 0%, rgba(8,8,8,0.42) 30%, transparent 68%);
 }
 
 /* ── Glass ── */
@@ -190,6 +196,10 @@ body {
 .telegram-float:hover { transform: translateY(-3px); background: #2aabee; box-shadow: 0 10px 26px rgba(0,0,0,0.45), 0 0 22px rgba(34,158,217,0.4); }
 .telegram-float:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .telegram-float:active { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
 
 @media (max-width: 640px) {
   .telegram-float {

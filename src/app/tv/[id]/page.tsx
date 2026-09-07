@@ -123,10 +123,10 @@ export default async function TVDetail({
             </div>
 
             <h1
-              className="font-display tracking-wider text-white mb-2"
+              className="font-['Orbitron'] tracking-wider text-white mb-2"
               style={{
                 fontSize: "clamp(2rem,4vw,3.5rem)",
-                textShadow: "0 0 40px rgba(139,92,246,0.3)",
+                textShadow: "0 0 40px rgba(229,9,20,0.22)",
                 letterSpacing: "0.04em",
               }}
             >
@@ -134,7 +134,7 @@ export default async function TVDetail({
             </h1>
 
             {show.tagline && (
-              <p className="text-cyan-400/70 italic text-sm mb-4">
+              <p className="text-red-300/70 italic text-sm mb-4">
                 "{show.tagline}"
               </p>
             )}
@@ -264,7 +264,7 @@ export default async function TVDetail({
                   background: "linear-gradient(to bottom,#8b5cf6,#06b6d4)",
                 }}
               />
-              <h2 className="font-display text-xl tracking-widest grad-brand">
+              <h2 className="font-['Orbitron'] text-xl tracking-widest grad-brand">
                 SEASONS & EPISODES
               </h2>
             </div>
@@ -285,7 +285,7 @@ export default async function TVDetail({
                   background: "linear-gradient(to bottom,#8b5cf6,#06b6d4)",
                 }}
               />
-              <h2 className="font-display text-xl tracking-widest grad-brand">
+              <h2 className="font-['Orbitron'] text-xl tracking-widest grad-brand">
                 CAST
               </h2>
             </div>

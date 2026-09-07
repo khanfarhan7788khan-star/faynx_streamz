@@ -60,8 +60,8 @@ export default function MediaCard({ id, title, posterPath, rating, year, mediaTy
           </div>
 
           {/* Watchlist */}
-          <button onClick={onWL}
-            className="absolute bottom-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+          <button onClick={onWL} aria-label={inList ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`}
+            className="absolute bottom-2 right-2 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10"
             style={{ background: inList ? "rgba(229,9,20,0.3)" : "rgba(0,0,0,0.8)", border: "1px solid rgba(229,9,20,0.35)" }}>
             {inList
               ? <BookmarkCheck size={13} style={{ color: "#ff4444" }} fill="currentColor" />

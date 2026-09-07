@@ -133,7 +133,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Quge5 ad network */}
         <script
@@ -220,7 +220,7 @@ export default function RootLayout({
                 MAIN CONTENT
             ========================================= */}
             <main
-              className="relative"
+              className="relative pb-20 md:pb-0"
               style={{
                 zIndex: 1,
               }}

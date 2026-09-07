@@ -3,14 +3,15 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { AlertCircle, RefreshCw, ChevronDown, ExternalLink, Server, Zap, Settings, Globe, X, Play, SkipForward } from "lucide-react";
 import { useContinueWatching } from "@/hooks/useContinueWatching";
 import type { MediaType } from "@/types";
+import { backdropUrl } from "@/lib/tmdb";
 
 // Configured embed endpoints. An iframe load does not verify playback.
 
 const SERVERS = [
   // ── English / Multi-language servers ──
   { id:"nxshaspace", name:"NXSha Pro",   flag:"🇺🇸", lang:"EN", hot:true,
-    movie:(id:number)=>`https://nxsha.space/embed/movie/${id}`,
-    tv:(id:number,s:number,e:number)=>`https://nxsha.space/embed/tv/${id}/${s}/${e}` },
+    movie:(id:number)=>`https://web.nxsha.app/embed/movie/${id}?color=%23750000`,
+    tv:(id:number,s:number,e:number)=>`https://web.nxsha.app/embed/tv/${id}/${s}/${e}?color=%23750000` },
   { id:"vidsrc",     name:"VidSrc",      flag:"🇺🇸", lang:"EN", hot:true,
     movie:(id:number)=>`https://vidsrc.to/embed/movie/${id}`,
     tv:(id:number,s:number,e:number)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}` },
@@ -93,7 +94,7 @@ const SERVERS = [
     tv:(id:number,s:number,e:number)=>`https://autoembed.co/tv/tmdb/${id}-${s}-${e}?dubLang=pl` },
 ] as const;
 
-const ACTIVE_SERVERS = SERVERS.filter(s => s.lang === "EN");
+const ACTIVE_SERVERS = SERVERS;
 type Server = typeof ACTIVE_SERVERS[number];
 
 interface Props {
@@ -111,6 +112,9 @@ const QUICK = ["nxshaspace","vidsrc","autoembed","vidlink"];
 const LANG_TABS = [
   { id:"ALL",  label:"🌐 All" },
   { id:"EN",   label:"🇺🇸 English" },
+  { id:"HI",   label:"🇮🇳 Hindi" },
+  { id:"TA",   label:"🇮🇳 Tamil" },
+  { id:"TE",   label:"🇮🇳 Telugu" },
 ];
 
 export default function EmbedPlayer({
@@ -215,7 +219,7 @@ export default function EmbedPlayer({
     autoFailover();
   };
 
-  const filtered = [...ACTIVE_SERVERS];
+  const filtered = langTab === "ALL" ? [...ACTIVE_SERVERS] : ACTIVE_SERVERS.filter(s => s.lang === langTab);
 
   return (
     <div className="rounded-2xl overflow-visible shadow-2xl relative"
@@ -242,11 +246,6 @@ export default function EmbedPlayer({
               <SkipForward size={10}/>Auto-switched
             </span>
           )}
-          {!loading && !error && !autoFailed && (
-            <span className="hidden sm:flex items-center gap-1 text-[10px] font-bold text-green-400">
-              <span className="w-1.5 h-1.5 bg-green-400 rounded-full"/>LOADED
-            </span>
-          )}
           {failCount > 0 && (
             <span className="text-[9px] text-gray-600">({failCount} auto-switch{failCount > 1 ? "es" : ""})</span>
           )}
@@ -255,6 +254,7 @@ export default function EmbedPlayer({
         {/* Right */}
         <div className="flex items-center gap-1.5 flex-shrink-0" ref={ref}>
           <button onClick={reload}
+            aria-label="Reload player"
             className="p-2 rounded-xl text-gray-500 hover:text-white transition-all"
             style={{ background:"rgba(229,9,20,0.08)", border:"1px solid rgba(229,9,20,0.15)" }}>
             <RefreshCw size={12}/>
@@ -262,6 +262,7 @@ export default function EmbedPlayer({
 
           {/* Servers */}
           <button onClick={() => setPanel(p => p === "server" ? "none" : "server")}
+            aria-label="Choose streaming server"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-[12px] font-bold transition-all"
             style={{
               background: panel === "server" ? "rgba(229,9,20,0.25)" : "rgba(229,9,20,0.1)",
@@ -274,6 +275,7 @@ export default function EmbedPlayer({
 
           {/* Settings */}
           <button onClick={() => setPanel(p => p === "settings" ? "none" : "settings")}
+            aria-label="Choose audio language"
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-[12px] font-bold transition-all"
             style={{
               background: panel === "settings" ? "rgba(229,9,20,0.25)" : "rgba(229,9,20,0.1)",
@@ -389,7 +391,11 @@ export default function EmbedPlayer({
         {/* Loading */}
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center z-10 gap-5"
-            style={{ background:"#080808" }}>
+            style={{
+              background: backdropPath
+                ? `linear-gradient(rgba(8,8,8,0.48),rgba(8,8,8,0.86)),url("${backdropUrl(backdropPath, "w1280")}") center/cover`
+                : "#080808",
+            }}>
             <div className="relative w-16 h-16">
               <div className="absolute inset-0 rounded-full border-2" style={{ borderColor:"rgba(229,9,20,0.12)" }}/>
               <div className="absolute inset-0 rounded-full border-t-2 animate-spin" style={{ borderColor:"#e50914" }}/>
@@ -403,7 +409,7 @@ export default function EmbedPlayer({
               <p className="font-['Orbitron'] text-xs tracking-widest mb-1" style={{ color:"#ff4444" }}>
                 LOADING {current.name.toUpperCase()}
               </p>
-              <p className="text-gray-600 text-xs">Auto-switches server if this takes too long</p>
+              <p className="text-gray-300 text-xs">Preparing playback on {current.name}</p>
             </div>
           </div>
         )}

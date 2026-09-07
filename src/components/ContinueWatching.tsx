@@ -43,16 +43,19 @@ export default function ContinueWatching() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={clearAll}
+            aria-label="Clear continue watching"
             className="text-[11px] font-bold transition-colors px-3 py-1 rounded-full text-gray-500 hover:text-red-400"
             style={{ border: "1px solid rgba(229,9,20,0.1)", background: "rgba(229,9,20,0.04)" }}>
             Clear All
           </button>
           <button onClick={() => scroll("left")}
+            aria-label="Scroll continue watching left"
             className="hidden sm:flex p-1.5 rounded-full transition-all text-gray-500 hover:text-white"
             style={{ background: "rgba(229,9,20,0.08)", border: "1px solid rgba(229,9,20,0.15)" }}>
             <ChevronLeft size={14} />
           </button>
           <button onClick={() => scroll("right")}
+            aria-label="Scroll continue watching right"
             className="hidden sm:flex p-1.5 rounded-full transition-all text-gray-500 hover:text-white"
             style={{ background: "rgba(229,9,20,0.08)", border: "1px solid rgba(229,9,20,0.15)" }}>
             <ChevronRight size={14} />
@@ -120,7 +123,8 @@ export default function ContinueWatching() {
             {/* Remove button */}
             <button
               onClick={() => remove(item.id, item.mediaType)}
-              className="absolute top-2 right-9 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+              aria-label={`Remove ${item.title} from continue watching`}
+              className="absolute top-2 right-9 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10"
               style={{ background: "rgba(8,8,8,0.8)", border: "1px solid rgba(229,9,20,0.3)" }}>
               <X size={11} style={{ color: "#ff4444" }} />
             </button>

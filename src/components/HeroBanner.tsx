@@ -25,7 +25,7 @@ export default function HeroBanner({ items }: { items: Item[] }) {
   }, [items.length, go]);
 
   if (!items.length) return (
-    <div className="h-[80vh] min-h-[560px] skeleton flex items-end pb-24">
+    <div className="h-[68vh] min-h-[480px] max-h-[760px] skeleton flex items-end pb-20">
       <div className="max-w-7xl mx-auto px-6 w-full space-y-4">
         <div className="w-24 h-5 skeleton rounded-full" />
         <div className="w-80 h-16 skeleton rounded-2xl" />
@@ -45,7 +45,7 @@ export default function HeroBanner({ items }: { items: Item[] }) {
   const type = isMovie(item) ? "movie" : "tv";
 
   return (
-    <div className="relative h-[80vh] min-h-[560px] max-h-[900px] overflow-hidden">
+    <div className="relative h-[68vh] min-h-[480px] max-h-[760px] overflow-hidden">
       {/* Backdrop */}
       <div className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}>
         <Image src={backdropUrl(item.backdrop_path, "original")} alt={title} fill className="object-cover" priority unoptimized />
@@ -117,11 +117,13 @@ export default function HeroBanner({ items }: { items: Item[] }) {
       {items.length > 1 && (
         <>
           <button onClick={() => go(-1)}
+            aria-label="Previous featured title"
             className="absolute left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full transition-all hidden sm:flex"
             style={{ background: "rgba(8,8,8,0.6)", border: "1px solid rgba(229,9,20,0.2)", zIndex: 3 }}>
             <ChevronLeft size={20} className="text-white" />
           </button>
           <button onClick={() => go(1)}
+            aria-label="Next featured title"
             className="absolute right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full transition-all hidden sm:flex"
             style={{ background: "rgba(8,8,8,0.6)", border: "1px solid rgba(229,9,20,0.2)", zIndex: 3 }}>
             <ChevronRight size={20} className="text-white" />
@@ -130,6 +132,8 @@ export default function HeroBanner({ items }: { items: Item[] }) {
           <div className="absolute bottom-8 right-8 flex gap-2" style={{ zIndex: 3 }}>
             {items.map((_, i) => (
               <button key={i}
+                aria-label={`Show featured title ${i + 1}`}
+                aria-current={i === cur ? "true" : undefined}
                 onClick={() => { setFading(true); setTimeout(() => { setCur(i); setFading(false); }, 300); }}
                 className="rounded-full transition-all duration-300"
                 style={{

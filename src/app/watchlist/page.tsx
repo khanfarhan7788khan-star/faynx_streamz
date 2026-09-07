@@ -85,8 +85,8 @@ export default function WatchlistPage() {
                 </div>
                 <p className="text-[12px] sm:text-[13px] font-semibold text-gray-400 group-hover:text-white transition-colors lc2 leading-tight">{item.title}</p>
               </Link>
-              <button onClick={() => user && removeFromWatchlist(user.uid, item.id, item.mediaType)}
-                className="absolute top-2 left-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all"
+              <button onClick={() => user && removeFromWatchlist(user.uid, item.id, item.mediaType)} aria-label={`Remove ${item.title} from watchlist`}
+                className="absolute top-2 left-2 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all"
                 style={{ background:"rgba(8,8,8,0.85)", border:"1px solid rgba(229,9,20,0.3)" }}>
                 <BookmarkX size={13} style={{ color:"#ff4444" }} />
               </button>

@@ -1,9 +1,10 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, ArrowRight, Zap, Github, Sparkles } from "lucide-react";
 import { auth, RecaptchaVerifier, signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword, sendPhoneCode, completePhoneSignIn } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
 const ERRS: Record<string, string> = {
   "auth/email-already-in-use": "This email is already registered.",
@@ -23,6 +24,7 @@ const ERRS: Record<string, string> = {
 
 export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [tab, setTab] = useState<"login"|"signup">(mode);
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
   const [phone, setPhone] = useState(""); const [verificationCode, setVerificationCode] = useState("");
@@ -32,6 +34,18 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
   const [showPw, setShowPw] = useState(false); const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [reset, setReset] = useState(false);
   const recaptcha = useRef<RecaptchaVerifier | null>(null);
+  useEffect(() => {
+    if (!authLoading && user) router.replace("/");
+  }, [authLoading, user, router]);
+
+  if (authLoading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#080808" }}>
+        <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: "rgba(229,9,20,0.2)", borderTopColor: "#e50914" }} aria-label="Loading account" />
+      </div>
+    );
+  }
+
   const clear = () => { setErr(""); setOk(""); };
   const friendly = (code: string) => ERRS[code] || "Something went wrong. Please try again.";
 
@@ -222,42 +236,42 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
               {!reset && tab==="signup" && (
                 <div className="relative">
                   <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                  <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" required disabled={busy} className="sv-input pl-10" />
+                  <input aria-label="Full name" type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name" required disabled={busy} className="sv-input pl-10" />
                 </div>
               )}
               {!reset && authMethod==="phone" ? (
                 <>
                   <div className="relative">
                     <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                    <input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number (+1...)" required disabled={busy || !!confirmation} className="sv-input pl-10" />
+                    <input aria-label="Phone number" type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number (+1...)" required disabled={busy || !!confirmation} className="sv-input pl-10" />
                   </div>
                   {confirmation && (
                     <div className="relative">
                       <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                      <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={e=>setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit SMS code" required disabled={busy} className="sv-input pl-10" />
+                      <input aria-label="SMS verification code" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={e=>setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit SMS code" required disabled={busy} className="sv-input pl-10" />
                     </div>
                   )}
                 </>
               ) : (
                 <div className="relative">
                   <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                  <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" required disabled={busy} className="sv-input pl-10" />
+                  <input aria-label="Email address" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" required disabled={busy} className="sv-input pl-10" />
                 </div>
               )}
               {!reset && authMethod === "email" && (
                 <>
                   <div className="relative">
                     <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                    <input type={showPw?"text":"password"} value={pass} onChange={e=>setPass(e.target.value)}
+                    <input aria-label="Password" type={showPw?"text":"password"} value={pass} onChange={e=>setPass(e.target.value)}
                       placeholder={tab==="signup"?"Password (min 6 chars)":"Password"} required disabled={busy} className="sv-input pl-10 pr-10" />
-                    <button type="button" onClick={()=>setShowPw(v=>!v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
+                    <button type="button" aria-label={showPw ? "Hide password" : "Show password"} onClick={()=>setShowPw(v=>!v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
                       {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </div>
                   {tab==="signup" && (
                     <div className="relative">
                       <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:"rgba(229,9,20,0.5)" }} />
-                      <input type={showPw?"text":"password"} value={conf} onChange={e=>setConf(e.target.value)} placeholder="Confirm password" required disabled={busy} className="sv-input pl-10" />
+                      <input aria-label="Confirm password" type={showPw?"text":"password"} value={conf} onChange={e=>setConf(e.target.value)} placeholder="Confirm password" required disabled={busy} className="sv-input pl-10" />
                     </div>
                   )}
                   {tab==="login" && (

@@ -35,6 +35,13 @@ export default function Navbar() {
     document.addEventListener("mousedown", fn);
     return () => document.removeEventListener("mousedown", fn);
   }, []);
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setSrch(false); setMob(false); setUmenu(false); }
+    };
+    document.addEventListener("keydown", fn);
+    return () => document.removeEventListener("keydown", fn);
+  }, []);
 
   if (isAuthRoute) return null;
 
@@ -112,14 +119,14 @@ export default function Navbar() {
                   placeholder="Search…"
                   className="pl-9 pr-8 py-1.5 text-sm w-36 sm:w-52 rounded-full outline-none"
                   style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.35)", color:"#fff" }}/>
-                <button type="button" onClick={()=>setSrch(false)}
+                <button type="button" onClick={()=>setSrch(false)} aria-label="Close search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white">
                   <X size={12}/>
                 </button>
               </div>
             </form>
           ) : (
-            <button onClick={()=>setSrch(true)}
+            <button onClick={()=>setSrch(true)} aria-label="Open search"
               className="p-2 rounded-full text-gray-400 hover:text-white transition-all"
               style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
               <Search size={16}/>
@@ -127,7 +134,7 @@ export default function Navbar() {
           )}
 
           {/* Watchlist */}
-          <Link href="/watchlist"
+          <Link href="/watchlist" aria-label="Open watchlist"
             className="hidden md:flex p-2 rounded-full text-gray-400 hover:text-white transition-all"
             style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
             <Bookmark size={16}/>
@@ -137,7 +144,7 @@ export default function Navbar() {
           {!loading && (
             user ? (
               <div ref={uRef} className="relative">
-                <button onClick={()=>setUmenu(v=>!v)}
+                <button onClick={()=>setUmenu(v=>!v)} aria-label="Open account menu"
                   className="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full transition-all"
                   style={{ border:"1px solid rgba(229,9,20,0.2)", background:umenu?"rgba(229,9,20,0.12)":"rgba(229,9,20,0.06)" }}>
                   <div className="relative w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
@@ -198,7 +205,7 @@ export default function Navbar() {
           )}
 
           {/* Mobile hamburger */}
-          <button onClick={()=>setMob(!mob)} className="md:hidden p-2 text-gray-400 hover:text-white">
+          <button onClick={()=>setMob(!mob)} aria-label={mob ? "Close navigation menu" : "Open navigation menu"} className="md:hidden p-2 text-gray-400 hover:text-white">
             {mob ? <X size={20}/> : <Menu size={20}/>}
           </button>
         </div>
@@ -238,6 +245,25 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-50 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2"
+        style={{ background:"rgba(8,8,8,0.96)", borderTop:"1px solid rgba(229,9,20,0.14)", backdropFilter:"blur(18px)" }}>
+        <div className="grid grid-cols-4 gap-1">
+          {[
+            { href:"/", label:"Home", icon:<Home size={16}/> },
+            { href:"/search", label:"Search", icon:<Search size={16}/> },
+            { href:"/watchlist", label:"My List", icon:<Bookmark size={16}/> },
+            { href:"/profile", label:"Profile", icon:<User size={16}/> },
+          ].map(item => {
+            const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
+            return <Link key={item.href} href={item.href} aria-label={item.label}
+              className="flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold"
+              style={{ color: active ? "#ff6b6b" : "#6b7280", background: active ? "rgba(229,9,20,0.12)" : "transparent" }}>
+              {item.icon}{item.label}
+            </Link>;
+          })}
+        </div>
+      </div>
     </nav>
   );
 }

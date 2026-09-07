@@ -212,7 +212,7 @@ export default function ProfileClient() {
             label: "TV Shows Saved",
             value: watchlist.filter((w) => w.mediaType === "tv").length,
             icon: <User size={18} />,
-            color: "text-purple-400",
+            color: "text-red-300",
           },
         ].map((s) => (
           <div key={s.label} className="glass rounded-xl p-4">

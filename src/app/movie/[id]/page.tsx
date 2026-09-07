@@ -140,10 +140,10 @@ export default async function MovieDetail({
             </div>
 
             <h1
-              className="font-display tracking-wider text-white mb-2"
+              className="font-['Orbitron'] tracking-wider text-white mb-2"
               style={{
                 fontSize: "clamp(2rem,4vw,3.5rem)",
-                textShadow: "0 0 40px rgba(139,92,246,0.3)",
+                textShadow: "0 0 40px rgba(229,9,20,0.22)",
                 letterSpacing: "0.04em",
               }}
             >
@@ -151,7 +151,7 @@ export default async function MovieDetail({
             </h1>
 
             {movie.tagline && (
-              <p className="text-purple-400/70 italic text-sm mb-4">
+              <p className="text-red-300/70 italic text-sm mb-4">
                 "{movie.tagline}"
               </p>
             )}
@@ -297,11 +297,11 @@ export default async function MovieDetail({
               key={s.label}
               className="rounded-2xl p-4"
               style={{
-                background: "rgba(139,92,246,0.06)",
-                border: "1px solid rgba(139,92,246,0.15)",
+                background: "rgba(229,9,20,0.06)",
+                border: "1px solid rgba(229,9,20,0.15)",
               }}
             >
-              <div className="flex items-center gap-2 text-purple-400 text-xs mb-2">
+              <div className="flex items-center gap-2 text-red-300 text-xs mb-2">
                 {s.icon}
                 {s.label}
               </div>
@@ -319,11 +319,11 @@ export default async function MovieDetail({
                 className="w-1 h-5 rounded-full"
                 style={{
                   background:
-                    "linear-gradient(to bottom,#8b5cf6,#06b6d4)",
+                    "linear-gradient(to bottom,#e50914,#ff6b35)",
                 }}
               />
 
-              <h2 className="font-display text-xl tracking-widest grad-brand">
+              <h2 className="font-['Orbitron'] text-xl tracking-widest grad-brand">
                 CAST
               </h2>
             </div>

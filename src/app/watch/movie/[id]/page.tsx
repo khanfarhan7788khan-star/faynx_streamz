@@ -77,7 +77,7 @@ export default async function WatchMovie({
             </div>
           </div>
           <div>
-            <h2 className="text-xs font-bold font-['Orbitron'] tracking-[0.15em] uppercase mb-3" style={{ color:"rgba(229,9,20,0.6)" }}>You May Also Like</h2>
+            <h2 className="text-xs font-bold font-['Orbitron'] tracking-[0.15em] uppercase mb-3" style={{ color:"rgba(229,9,20,0.6)" }}>More Like This</h2>
             <WatchSidebar items={sidebarItems} mediaType="movie"/>
           </div>
         </div>
