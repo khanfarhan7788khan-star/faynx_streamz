@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import "./globals.css";
 
 import { AuthProvider } from "@/context/AuthContext";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
@@ -176,6 +178,9 @@ export default function RootLayout({
         }}
       >
         <AuthProvider>
+          <Suspense fallback={null}>
+            <GoogleAnalytics />
+          </Suspense>
           <div className="relative min-h-screen">
             {/* =========================================
                 GLOBAL AMBIENT BACKGROUND
