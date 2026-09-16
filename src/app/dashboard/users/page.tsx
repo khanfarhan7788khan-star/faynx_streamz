@@ -117,7 +117,7 @@ export default function UsersPage() {
       </div>
 
       {/* Stats mini */}
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         {[
           { label:"Showing",  val:filtered.length },
           { label:"Premium",  val:users.filter(u=>isActivePremium(u)).length },
@@ -133,9 +133,9 @@ export default function UsersPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl overflow-hidden" style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.1)" }}>
+      <div className="rounded-2xl overflow-x-auto" style={{ background:"rgba(14,14,14,0.9)", border:"1px solid rgba(229,9,20,0.1)" }}>
         {/* Table header */}
-        <div className="grid grid-cols-12 gap-2 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-gray-600"
+        <div className="min-w-[600px] grid grid-cols-12 gap-2 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-gray-600"
           style={{ background:"rgba(229,9,20,0.04)", borderBottom:"1px solid rgba(229,9,20,0.08)" }}>
           <div className="col-span-4 cursor-pointer flex items-center gap-1 hover:text-gray-300 transition-colors" onClick={()=>toggleSort("displayName")}>
             User<SortIcon k="displayName"/>
@@ -159,7 +159,7 @@ export default function UsersPage() {
             <p className="text-gray-500">No users found</p>
           </div>
         ) : (
-          <div className="divide-y" style={{ borderColor:"rgba(229,9,20,0.05)" }}>
+          <div className="min-w-[600px] divide-y" style={{ borderColor:"rgba(229,9,20,0.05)" }}>
             {paginated.map(u=>{
               const prem  = isActivePremium(u);
               const expir = isExpiring(u);

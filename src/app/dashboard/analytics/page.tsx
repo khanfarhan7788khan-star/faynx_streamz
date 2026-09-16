@@ -97,7 +97,7 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <div className="p-6 max-w-7xl">
+    <div className="p-4 sm:p-6 max-w-7xl">
       <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
         <div>
           <h1 className="font-['Orbitron'] font-bold text-2xl text-white tracking-wider">ANALYTICS</h1>

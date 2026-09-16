@@ -59,18 +59,17 @@ export default function MediaCard({ id, title, posterPath, rating, year, mediaTy
             {mediaType==="movie" ? "Film" : "TV"}
           </div>
 
-          {/* Watchlist */}
-          <button onClick={onWL} aria-label={inList ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`}
-            className="absolute bottom-2 right-2 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10"
-            style={{ background: inList ? "rgba(229,9,20,0.3)" : "rgba(0,0,0,0.8)", border: "1px solid rgba(229,9,20,0.35)" }}>
-            {inList
-              ? <BookmarkCheck size={13} style={{ color: "#ff4444" }} fill="currentColor" />
-              : <BookmarkPlus size={13} className="text-white" />}
-          </button>
         </div>
         <p className="mt-2 text-[13px] font-semibold text-gray-400 lc1 group-hover:text-white transition-colors">{title}</p>
         {year && <p className="text-[11px] text-gray-600 mt-0.5">{year}</p>}
       </Link>
+      <button onClick={onWL} aria-label={inList ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`}
+        className="absolute bottom-[38px] right-2 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10"
+        style={{ background: inList ? "rgba(229,9,20,0.3)" : "rgba(0,0,0,0.8)", border: "1px solid rgba(229,9,20,0.35)" }}>
+        {inList
+          ? <BookmarkCheck size={13} style={{ color: "#ff4444" }} fill="currentColor" />
+          : <BookmarkPlus size={13} className="text-white" />}
+      </button>
     </div>
   );
 }

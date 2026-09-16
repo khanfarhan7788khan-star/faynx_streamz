@@ -88,7 +88,7 @@ export default function DashboardOverview() {
   );
 
   return (
-    <div className="p-6 max-w-7xl">
+    <div className="p-4 sm:p-6 max-w-7xl">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -106,7 +106,7 @@ export default function DashboardOverview() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard icon={<Users size={18}/>}   label="Total Users"    value={stats?.totalUsers?.toLocaleString() ?? "—"} color="#e50914" sub={`+${stats?.newUsersWeek||0} this week`} href="/dashboard/users"/>
         <StatCard icon={<Crown size={18}/>}   label="Premium Users"  value={stats?.premiumUsers?.toLocaleString() ?? "—"} color="#f59e0b" sub={`${premiumPct}% conversion`} href="/dashboard/premium"/>
-        <StatCard icon={<DollarSign size={18}/>} label="Est. Revenue" value={`$${totalRevenue.toFixed(0)}`} color="#22c55e" sub="monthly estimate"/>
+        <StatCard icon={<DollarSign size={18}/>} label="Est. Revenue" value={`₹${totalRevenue.toFixed(0)}`} color="#22c55e" sub="monthly estimate"/>
         <StatCard icon={<UserCheck size={18}/>} label="New Today"    value={stats?.newUsersToday ?? "—"} color="#06b6d4" sub={`${stats?.newUsersWeek||0} this week`}/>
       </div>
 

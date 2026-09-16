@@ -6,6 +6,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Navbar from "@/components/Navbar";
+import PublicChrome from "@/components/PublicChrome";
 
 export const metadata: Metadata = {
   title: {
@@ -137,21 +138,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Quge5 ad network */}
-        <script
-          async
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="276835"
-          data-cfasync="false"
-        />
-
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3905506819265768"
-          crossOrigin="anonymous"
-        />
-
         {/* Browser / Windows theme */}
         <meta
           name="theme-color"
@@ -226,13 +212,15 @@ export default function RootLayout({
             {/* =========================================
                 NAVBAR
             ========================================= */}
-            <Navbar />
+            <PublicChrome>
+              <Navbar />
+            </PublicChrome>
 
             {/* =========================================
                 MAIN CONTENT
             ========================================= */}
             <main
-              className="relative pb-20 md:pb-0"
+              className="relative pb-28 md:pb-0"
               style={{
                 zIndex: 1,
               }}
@@ -243,6 +231,7 @@ export default function RootLayout({
             {/* =========================================
                 FOOTER
             ========================================= */}
+            <PublicChrome>
             <footer
               className="relative mt-24 py-16 px-6"
               style={{
@@ -365,6 +354,7 @@ export default function RootLayout({
               </svg>
               <span>Need Help?</span>
             </a>
+            </PublicChrome>
           </div>
         </AuthProvider>
       </body>

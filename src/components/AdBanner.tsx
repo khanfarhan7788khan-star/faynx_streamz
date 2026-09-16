@@ -7,6 +7,8 @@ interface Props {
   className?: string;
 }
 
+export const ADS_ENABLED = false;
+
 declare global {
   interface Window {
     adsbygoogle: unknown[];
@@ -15,6 +17,8 @@ declare global {
 
 export default function AdBanner({ slot = "bottom", className = "" }: Props) {
   const [dismissed, setDismissed] = useState(false);
+
+  if (!ADS_ENABLED) return null;
 
   const isTop     = slot === "top";
   const isSidebar = slot === "sidebar";
@@ -78,7 +82,7 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
 export function AdOverlay() {
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed) return null;
+  if (!ADS_ENABLED || dismissed) return null;
 
   return (
     <div className="rounded-xl p-3 flex items-center justify-between gap-4"

@@ -230,14 +230,14 @@ export default function EmbedPlayer({
         style={{ background:"rgba(10,10,10,0.98)", borderBottom:"1px solid rgba(229,9,20,0.12)" }}>
 
         {/* Left */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full flex-shrink-0"
             style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.25)" }}>
             <Zap size={10} className="text-red-400" fill="currentColor"/>
             <span className="text-[10px] font-bold text-red-300 tracking-wider hidden sm:inline">FAYNX STREAMX</span>
           </div>
           <span className="text-base leading-none">{current.flag}</span>
-          <span className="text-sm font-bold text-white">{current.name}</span>
+          <span className="text-sm font-bold text-white truncate">{current.name}</span>
           <span className="badge badge-blue text-[9px] py-0.5">{current.lang}</span>
 
           {/* Status */}
@@ -310,7 +310,7 @@ export default function EmbedPlayer({
               </div>
 
               <div className="p-3 overflow-y-auto no-scroll" style={{ maxHeight:360 }}>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {filtered.map(s => (
                     <button key={s.id} onClick={() => pick(s.id)}
                       className="flex flex-col items-center gap-2 p-3 rounded-xl transition-all text-center"

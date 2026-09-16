@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, Play, Star, Clock } from "lucide-react";
@@ -11,16 +11,22 @@ export default function SeasonAccordion({ showId, season }: { showId: number; se
   const [eps, setEps] = useState<TMDBEpisode[]|null>(season.episodes || null);
   const [loading, setLoading] = useState(false);
 
-  const toggle = async () => {
-    if (!open && !eps) {
-      setLoading(true);
-      try {
-        const r = await fetch(`/api/tv/${showId}/season/${season.season_number}`);
-        const d = await r.json();
-        setEps(d.episodes || []);
-      } catch { setEps([]); }
-      finally { setLoading(false); }
-    }
+  const loadEpisodes = async () => {
+    if (eps || loading) return;
+    setLoading(true);
+    try {
+      const r = await fetch(`/api/tv/${showId}/season/${season.season_number}`);
+      const d = await r.json();
+      setEps(d.episodes || []);
+    } catch { setEps([]); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => {
+    if (open) void loadEpisodes();
+  }, [open]);
+
+  const toggle = () => {
     setOpen(v => !v);
   };
 

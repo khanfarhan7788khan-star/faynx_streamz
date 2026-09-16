@@ -204,7 +204,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 640px) {
   .telegram-float {
     right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    bottom: calc(76px + env(safe-area-inset-bottom));
     min-width: 98px;
     height: 36px;
     gap: 5px;
