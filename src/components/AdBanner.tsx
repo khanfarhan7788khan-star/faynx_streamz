@@ -7,7 +7,7 @@ interface Props {
   className?: string;
 }
 
-export const ADS_ENABLED = false;
+export const ADS_ENABLED = true;
 
 declare global {
   interface Window {

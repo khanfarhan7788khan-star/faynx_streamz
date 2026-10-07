@@ -139,22 +139,22 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Browser / Windows theme */}
-        <meta
-          name="theme-color"
-          content="#e50914"
+        <meta name="theme-color" content="#e50914" />
+        <meta name="msapplication-TileColor" content="#e50914" />
+
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="276835"
+          async
+          data-cfasync="false"
         />
 
+        {/* ProfitOn domain verification */}
         <meta
-          name="msapplication-TileColor"
-          content="#e50914"
+          name="profiton-domain-verification"
+          content="936bbcae29b2843c1804989bb33afef33e85c643036852c324523733e5a67d1a"
         />
-
-         {/* ProfitOn domain verification */}
-  <meta
-    name="profiton-domain-verification"
-    content="936bbcae29b2843c1804989bb33afef33e85c643036852c324523733e5a67d1a"
-  />
-</head>
+      </head>
 
 
       <body
