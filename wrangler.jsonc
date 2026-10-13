@@ -1,20 +1,17 @@
+
 {
-  "$schema": "https://types.cloudflare.workers.dev/wrangler.json",
-  "name": "faynx-streamz",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "faynx-streamz-new",
   "main": ".open-next/worker.js",
-  "site": {
-    "bucket": ".open-next/static"
-  },
-  "build": {
-    "command": "opennextjs-cloudflare build",
-    "cwd": "./"
-  },
   "compatibility_date": "2026-08-28",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
   "observability": {
     "enabled": true
-  },
-  "env": {
-    "production": {}
   }
 }
