@@ -3,9 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Search, X, Menu, Bookmark, LogIn, LogOut, User, ChevronDown, Film, Tv, Home, Zap, Shield, LayoutDashboard } from "lucide-react";
+import { Search, X, Menu, LogIn, LogOut, User, ChevronDown, Film, Tv, Home, Zap, KeyRound, CircleHelp, MessageCircle, FileText, ExternalLink } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { isAdmin } from "@/lib/firebase";
 import { logout } from "@/lib/firebase";
 
 export default function Navbar() {
@@ -14,8 +13,11 @@ export default function Navbar() {
   const [query, setQuery] = useState("");
   const [mob, setMob]     = useState(false);
   const [umenu, setUmenu] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const srchRef = useRef<HTMLInputElement>(null);
   const uRef    = useRef<HTMLDivElement>(null);
+  const helpRef = useRef<HTMLDivElement>(null);
+  const navRef  = useRef<HTMLElement>(null);
   const router  = useRouter();
   const path    = usePathname();
   const { user, loading } = useAuth();
@@ -29,15 +31,17 @@ export default function Navbar() {
   useEffect(() => { if (srch) srchRef.current?.focus(); }, [srch]);
   useEffect(() => { setMob(false); setSrch(false); setUmenu(false); }, [path]);
   useEffect(() => {
-    const fn = (e: MouseEvent) => {
+    const fn = (e: PointerEvent) => {
       if (uRef.current && !uRef.current.contains(e.target as Node)) setUmenu(false);
+      if (helpRef.current && !helpRef.current.contains(e.target as Node)) setHelpOpen(false);
+      if (mob && navRef.current && !navRef.current.contains(e.target as Node)) setMob(false);
     };
-    document.addEventListener("mousedown", fn);
-    return () => document.removeEventListener("mousedown", fn);
-  }, []);
+    document.addEventListener("pointerdown", fn);
+    return () => document.removeEventListener("pointerdown", fn);
+  }, [mob]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setSrch(false); setMob(false); setUmenu(false); }
+      if (e.key === "Escape") { setSrch(false); setMob(false); setUmenu(false); setHelpOpen(false); }
     };
     document.addEventListener("keydown", fn);
     return () => document.removeEventListener("keydown", fn);
@@ -59,17 +63,18 @@ export default function Navbar() {
     : user?.email?.[0]?.toUpperCase() || "?";
 
   return (
-    <nav className="fixed top-0 inset-x-0 z-50 transition-all duration-300"
+    <>
+    <nav ref={navRef} className="fixed top-0 inset-x-0 z-50 transition-all duration-300"
       style={{
         background: scrolled ? "rgba(8,8,8,0.97)" : "linear-gradient(to bottom,rgba(8,8,8,0.95),transparent)",
         backdropFilter: scrolled ? "blur(24px)" : "none",
         borderBottom: scrolled ? "1px solid rgba(229,9,20,0.12)" : "none",
       }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-[64px] flex items-center gap-2 sm:gap-3">
 
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+        <Link href="/" aria-label="FAYNX STREAMX home" className="flex items-center gap-2.5 flex-shrink-0 min-w-11 min-h-11">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center"
             style={{ background:"linear-gradient(135deg,#e50914,#c50812)", boxShadow:"0 0 20px rgba(229,9,20,0.5)" }}>
             <Zap size={15} className="text-white" fill="white"/>
           </div>
@@ -90,6 +95,7 @@ export default function Navbar() {
             { href:"/",       label:"Home",     icon:<Home size={12}/> },
             { href:"/movies", label:"Movies",   icon:<Film size={12}/> },
             { href:"/tv",     label:"TV Shows", icon:<Tv size={12}/> },
+            { href:"/redeem", label:"Redeem Code", icon:<KeyRound size={12}/> },
           ].map(l => {
             const active = l.href==="/" ? path==="/" : path.startsWith(l.href);
             return (
@@ -104,10 +110,23 @@ export default function Navbar() {
               </Link>
             );
           })}
+          <div ref={helpRef} className="relative">
+            <button type="button" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} aria-controls="help-menu"
+              className="flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-full text-[13px] font-medium text-white/60 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500">
+              <CircleHelp size={14}/> Help <ChevronDown size={12} className={`transition-transform ${helpOpen ? "rotate-180" : ""}`}/>
+            </button>
+            {helpOpen && <div id="help-menu" className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-red-500/20 bg-[#0a0a0a]/[.98] p-2 shadow-2xl backdrop-blur-xl">
+              <a href="https://t.me/faynx_me" target="_blank" rel="noopener noreferrer" onClick={() => setHelpOpen(false)} className="flex gap-3 rounded-xl p-3 text-gray-300 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500">
+                <MessageCircle size={17} className="mt-0.5 shrink-0 text-red-400"/><span><strong className="block text-sm">Contact Support <ExternalLink size={11} className="ml-1 inline"/></strong><span className="mt-1 block text-xs leading-5 text-gray-500">Need help? Contact our official support channel.</span></span>
+              </a>
+              <Link href="/faq" onClick={() => setHelpOpen(false)} className="flex items-center gap-3 rounded-xl p-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"><CircleHelp size={17} className="text-red-400"/> FAQ</Link>
+              <Link href="/terms" onClick={() => setHelpOpen(false)} className="flex items-center gap-3 rounded-xl p-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"><FileText size={17} className="text-red-400"/> Terms &amp; Policies</Link>
+            </div>}
+          </div>
         </div>
 
         {/* Right side */}
-        <div className="flex items-center gap-1.5 md:ml-auto">
+        <div className="flex items-center gap-1 ml-auto">
 
           {/* Search */}
           {srch ? (
@@ -117,7 +136,7 @@ export default function Navbar() {
                   style={{ color:"rgba(229,9,20,0.6)" }}/>
                 <input ref={srchRef} value={query} onChange={e=>setQuery(e.target.value)}
                   placeholder="Search…"
-                  className="pl-9 pr-8 py-1.5 text-sm w-36 sm:w-52 rounded-full outline-none"
+                  className="pl-9 pr-8 py-1.5 text-sm w-[min(42vw,13rem)] sm:w-52 rounded-full outline-none"
                   style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.35)", color:"#fff" }}/>
                 <button type="button" onClick={()=>setSrch(false)} aria-label="Close search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white">
@@ -127,25 +146,18 @@ export default function Navbar() {
             </form>
           ) : (
             <button onClick={()=>setSrch(true)} aria-label="Open search"
-              className="p-2 rounded-full text-gray-400 hover:text-white transition-all"
+              className="min-w-11 min-h-11 flex items-center justify-center rounded-full text-gray-400 hover:text-white transition-all"
               style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
               <Search size={16}/>
             </button>
           )}
 
-          {/* Watchlist */}
-          <Link href="/watchlist" aria-label="Open watchlist"
-            className="hidden md:flex p-2 rounded-full text-gray-400 hover:text-white transition-all"
-            style={{ background:"rgba(229,9,20,0.06)", border:"1px solid rgba(229,9,20,0.12)" }}>
-            <Bookmark size={16}/>
-          </Link>
-
           {/* User menu */}
           {!loading && (
             user ? (
               <div ref={uRef} className="relative">
-                <button onClick={()=>setUmenu(v=>!v)} aria-label="Open account menu"
-                  className="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full transition-all"
+              <button onClick={()=>setUmenu(v=>!v)} aria-label={umenu ? "Close account menu" : "Open account menu"} aria-expanded={umenu} aria-controls="account-menu"
+                  className="min-h-11 min-w-11 flex items-center justify-center gap-1.5 pl-1.5 pr-2 rounded-full transition-all"
                   style={{ border:"1px solid rgba(229,9,20,0.2)", background:umenu?"rgba(229,9,20,0.12)":"rgba(229,9,20,0.06)" }}>
                   <div className="relative w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
                     style={{ background:"linear-gradient(135deg,#e50914,#ff6b35)" }}>
@@ -160,7 +172,7 @@ export default function Navbar() {
                 </button>
 
                 {umenu && (
-                  <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl shadow-2xl overflow-hidden"
+                  <div id="account-menu" className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-24px)] rounded-2xl shadow-2xl overflow-hidden"
                     style={{ background:"rgba(10,10,10,0.99)", border:"1px solid rgba(229,9,20,0.2)", backdropFilter:"blur(24px)", zIndex:100 }}>
                     <div className="px-4 py-3" style={{ borderBottom:"1px solid rgba(229,9,20,0.08)" }}>
                       <div className="flex items-center gap-2 mb-0.5">
@@ -168,22 +180,12 @@ export default function Navbar() {
                       </div>
                       <p className="text-gray-500 text-xs truncate">{user.email}</p>
                     </div>
-                    {/* Admin dashboard link — only for admins */}
-                    {isAdmin(user.email) && (
-                      <Link href="/dashboard"
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-white/5"
-                        style={{ color:"#ff4444", borderBottom:"1px solid rgba(229,9,20,0.05)" }}>
-                        <span style={{ color:"rgba(229,9,20,0.6)" }}><LayoutDashboard size={13}/></span>
-                        Admin Dashboard
-                      </Link>
-                    )}
                     {[
-                      { href:"/profile",  label:"My Profile",  icon:<User size={13}/>, highlight:false },
-                      { href:"/watchlist",label:"My Watchlist", icon:<Bookmark size={13}/>, highlight:false },
+                      { href:"/profile",  label:"My Profile",  icon:<User size={13}/> },
                     ].map(i=>(
                       <Link key={i.href} href={i.href}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-white/5"
-                        style={{ color:i.highlight?"#ff4444":"#9ca3af", borderBottom:"1px solid rgba(229,9,20,0.05)" }}>
+                        style={{ color:"#9ca3af", borderBottom:"1px solid rgba(229,9,20,0.05)" }}>
                         <span style={{ color:"rgba(229,9,20,0.6)" }}>{i.icon}</span>
                         {i.label}
                       </Link>
@@ -197,7 +199,7 @@ export default function Navbar() {
               </div>
             ) : (
               <Link href="/login"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-bold text-white transition-all"
+                className="min-h-11 flex items-center gap-1.5 px-3 rounded-full text-sm font-bold text-white transition-all"
                 style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.12)" }}>
                 <LogIn size={13}/>Sign In
               </Link>
@@ -205,7 +207,7 @@ export default function Navbar() {
           )}
 
           {/* Mobile hamburger */}
-          <button onClick={()=>setMob(!mob)} aria-label={mob ? "Close navigation menu" : "Open navigation menu"} className="md:hidden p-2 text-gray-400 hover:text-white">
+          <button onClick={()=>setMob(!mob)} aria-label={mob ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mob} aria-controls="mobile-navigation" className="md:hidden min-w-11 min-h-11 flex items-center justify-center rounded-full text-gray-300 hover:text-white hover:bg-white/5">
             {mob ? <X size={20}/> : <Menu size={20}/>}
           </button>
         </div>
@@ -213,14 +215,16 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mob && (
-        <div className="md:hidden border-t" style={{ background:"rgba(8,8,8,0.99)", borderColor:"rgba(229,9,20,0.1)" }}>
+        <div id="mobile-navigation" className="md:hidden border-t max-h-[calc(100dvh-128px)] overflow-y-auto" style={{ background:"rgba(8,8,8,0.99)", borderColor:"rgba(229,9,20,0.1)" }}>
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
             {[
               { href:"/",         label:"Home",         icon:<Home size={14}/> },
               { href:"/movies",   label:"Movies",       icon:<Film size={14}/> },
               { href:"/tv",       label:"TV Shows",     icon:<Tv size={14}/> },
-              { href:"/watchlist",label:"My Watchlist", icon:<Bookmark size={14}/> },
               { href:"/search",   label:"Search",       icon:<Search size={14}/> },
+              { href:"/redeem",   label:"Redeem Code",  icon:<KeyRound size={14}/> },
+              { href:"/faq", label:"FAQ", icon:<CircleHelp size={14}/> },
+              { href:"/terms", label:"Terms & Policies", icon:<FileText size={14}/> },
             ].map(i=>(
               <Link key={i.href} href={i.href}
                 className="flex items-center gap-3 px-4 py-3 text-sm text-gray-400 hover:text-white rounded-xl transition-colors"
@@ -228,6 +232,7 @@ export default function Navbar() {
                 <span style={{ color:"rgba(229,9,20,0.6)" }}>{i.icon}</span>{i.label}
               </Link>
             ))}
+            <a href="https://t.me/faynx_me" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-sm text-gray-400 hover:text-white rounded-xl"><MessageCircle size={14} className="text-red-400"/>Contact Support</a>
 
             <div style={{ height:1, background:"rgba(229,9,20,0.08)", margin:"6px 0" }}/>
             {user ? (
@@ -246,24 +251,24 @@ export default function Navbar() {
         </div>
       )}
 
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-50 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2"
-        style={{ background:"rgba(8,8,8,0.96)", borderTop:"1px solid rgba(229,9,20,0.14)", backdropFilter:"blur(18px)" }}>
-        <div className="grid grid-cols-4 gap-1">
-          {[
-            { href:"/", label:"Home", icon:<Home size={16}/> },
-            { href:"/search", label:"Search", icon:<Search size={16}/> },
-            { href:"/watchlist", label:"My List", icon:<Bookmark size={16}/> },
-            { href:"/profile", label:"Profile", icon:<User size={16}/> },
-          ].map(item => {
-            const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
-            return <Link key={item.href} href={item.href} aria-label={item.label}
-              className="flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold"
-              style={{ color: active ? "#ff6b6b" : "#6b7280", background: active ? "rgba(229,9,20,0.12)" : "transparent" }}>
-              {item.icon}{item.label}
-            </Link>;
-          })}
-        </div>
-      </div>
     </nav>
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-[60] px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2"
+      style={{ background:"rgba(8,8,8,0.96)", borderTop:"1px solid rgba(229,9,20,0.14)", backdropFilter:"blur(18px)" }}>
+      <div className="grid grid-cols-3 gap-1">
+        {[
+          { href:"/", label:"Home", icon:<Home size={16}/> },
+          { href:"/search", label:"Search", icon:<Search size={16}/> },
+          { href:"/profile", label:"Profile", icon:<User size={16}/> },
+        ].map(item => {
+          const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
+          return <Link key={item.href} href={item.href} aria-label={item.label}
+            className="flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold"
+            style={{ color: active ? "#ff6b6b" : "#6b7280", background: active ? "rgba(229,9,20,0.12)" : "transparent" }}>
+            {item.icon}{item.label}
+          </Link>;
+        })}
+      </div>
+    </div>
+    </>
   );
 }

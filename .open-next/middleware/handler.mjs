@@ -16,18 +16,27 @@ Object.defineProperty = function(o, p, a) {
 
   
   
-  globalThis.openNextDebug = false;globalThis.openNextVersion = "4.1.2";globalThis.nextVersion = "15.5.24";
+  globalThis.openNextDebug = false;globalThis.openNextVersion = "4.1.11";globalThis.nextVersion = "15.5.28";
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
 };
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -800,23 +809,40 @@ var DetachedPromise = class {
 };
 var DetachedPromiseRunner = class {
   promises = [];
+  /**
+   * Create a deferred promise tracked by this runner.
+   *
+   * @returns The tracked promise and its resolve/reject functions.
+   */
   withResolvers() {
     const detachedPromise = new DetachedPromise();
-    this.promises.push(detachedPromise);
+    this.add(detachedPromise.promise);
     return detachedPromise;
   }
+  /**
+   * Track background work and handle failures immediately.
+   *
+   * @param promise Work to await, including work registered during an active drain.
+   * @returns Nothing; failures are logged rather than propagated.
+   */
   add(promise) {
-    const detachedPromise = new DetachedPromise();
-    this.promises.push(detachedPromise);
-    promise.then(detachedPromise.resolve, detachedPromise.reject);
+    this.promises.push(promise.then(() => {
+    }, error));
   }
+  /**
+   * Drain tracked work, including additions made while earlier work is pending.
+   *
+   * Work started after the drain has settled still needs a new runtime waitUntil.
+   * @returns Resolves when all work registered during this drain has settled.
+   */
   async await() {
     debug(`Awaiting ${this.promises.length} detached promises`);
-    const results = await Promise.allSettled(this.promises.map((p) => p.promise));
-    const rejectedPromises = results.filter((r) => r.status === "rejected");
-    rejectedPromises.forEach((r) => {
-      error(r.reason);
-    });
+    let awaited = 0;
+    while (awaited < this.promises.length) {
+      const batch = this.promises.slice(awaited);
+      awaited = this.promises.length;
+      await Promise.all(batch);
+    }
   }
 };
 async function awaitAllDetachedPromise() {
@@ -829,14 +855,15 @@ async function awaitAllDetachedPromise() {
   await promisesToAwait;
 }
 function provideNextAfterProvider() {
-  const NEXT_REQUEST_CONTEXT_SYMBOL = Symbol.for("@next/request-context");
-  const VERCEL_REQUEST_CONTEXT_SYMBOL = Symbol.for("@vercel/request-context");
-  const store = globalThis.__openNextAls.getStore();
-  const waitUntil = store?.waitUntil ?? ((promise) => store?.pendingPromiseRunner.add(promise));
+  const NEXT_REQUEST_CONTEXT_SYMBOL = /* @__PURE__ */ Symbol.for("@next/request-context");
+  const VERCEL_REQUEST_CONTEXT_SYMBOL = /* @__PURE__ */ Symbol.for("@vercel/request-context");
   const nextAfterContext = {
-    get: () => ({
-      waitUntil
-    })
+    get: () => {
+      const store = globalThis.__openNextAls.getStore();
+      return {
+        waitUntil: store?.waitUntil ?? ((promise) => store?.pendingPromiseRunner.add(promise))
+      };
+    }
   };
   globalThis[NEXT_REQUEST_CONTEXT_SYMBOL] = nextAfterContext;
   if (process.env.EMULATE_VERCEL_REQUEST_CONTEXT) {
@@ -929,15 +956,16 @@ globalThis.__dirname ??= "";
 var NEXT_DIR = path.join(__dirname, ".next");
 var OPEN_NEXT_DIR = path.join(__dirname, ".open-next");
 debug({ NEXT_DIR, OPEN_NEXT_DIR });
-var NextConfig = { "env": {}, "webpack": null, "eslint": { "ignoreDuringBuilds": false }, "typescript": { "ignoreBuildErrors": false, "tsconfigPath": "tsconfig.json" }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.mjs", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [16, 32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 60, "formats": ["image/webp"], "maximumResponseBody": 5e7, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "remotePatterns": [{ "protocol": "https", "hostname": "image.tmdb.org" }, { "protocol": "https", "hostname": "lh3.googleusercontent.com" }, { "protocol": "https", "hostname": "avatars.githubusercontent.com" }], "unoptimized": true }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "amp": { "canonicalBase": "" }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "serverRuntimeConfig": {}, "publicRuntimeConfig": {}, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": {}, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "D:\\Faynx Streamx", "experimental": { "useSkewCookie": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 4294967294 } }, "cacheHandlers": {}, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "prerenderEarlyExit": true, "serverMinification": true, "serverSourceMaps": false, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "clientSegmentCache": false, "clientParamParsing": false, "dynamicOnHover": false, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "middlewarePrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 15, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "viewTransition": false, "routerBFCache": false, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": false, "staleTimes": { "dynamic": 0, "static": 300 }, "serverComponentsHmrCache": true, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "cacheComponents": false, "inlineCss": false, "useCache": false, "globalNotFound": false, "devtoolSegmentExplorer": true, "browserDebugInfoInTerminal": false, "optimizeRouterScrolling": false, "middlewareClientMaxBodySize": 10485760, "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.mjs", "turbopack": { "root": "D:\\Faynx Streamx" }, "_originalRedirects": [{ "source": "/premium", "destination": "/", "permanent": false }, { "source": "/premium/success", "destination": "/", "permanent": false }] };
-var BuildId = "build-1788371983328";
-var RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }, { "source": "/premium", "destination": "/", "statusCode": 307, "regex": "^(?!/_next)/premium(?:/)?$" }, { "source": "/premium/success", "destination": "/", "statusCode": 307, "regex": "^(?!/_next)/premium/success(?:/)?$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/dashboard", "regex": "^/dashboard(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard(?:/)?$" }, { "page": "/dashboard/analytics", "regex": "^/dashboard/analytics(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/analytics(?:/)?$" }, { "page": "/dashboard/premium", "regex": "^/dashboard/premium(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/premium(?:/)?$" }, { "page": "/dashboard/servers", "regex": "^/dashboard/servers(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/servers(?:/)?$" }, { "page": "/dashboard/users", "regex": "^/dashboard/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/users(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/movies", "regex": "^/movies(?:/)?$", "routeKeys": {}, "namedRegex": "^/movies(?:/)?$" }, { "page": "/premium", "regex": "^/premium(?:/)?$", "routeKeys": {}, "namedRegex": "^/premium(?:/)?$" }, { "page": "/premium/success", "regex": "^/premium/success(?:/)?$", "routeKeys": {}, "namedRegex": "^/premium/success(?:/)?$" }, { "page": "/profile", "regex": "^/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/profile(?:/)?$" }, { "page": "/search", "regex": "^/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/search(?:/)?$" }, { "page": "/signup", "regex": "^/signup(?:/)?$", "routeKeys": {}, "namedRegex": "^/signup(?:/)?$" }, { "page": "/tv", "regex": "^/tv(?:/)?$", "routeKeys": {}, "namedRegex": "^/tv(?:/)?$" }, { "page": "/watchlist", "regex": "^/watchlist(?:/)?$", "routeKeys": {}, "namedRegex": "^/watchlist(?:/)?$" }], "dynamic": [{ "page": "/api/admin/payments/[id]", "regex": "^/api/admin/payments/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/admin/payments/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/tv/[id]/season/[season]", "regex": "^/api/tv/([^/]+?)/season/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason" }, "namedRegex": "^/api/tv/(?<nxtPid>[^/]+?)/season/(?<nxtPseason>[^/]+?)(?:/)?$" }, { "page": "/movie/[id]", "regex": "^/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/tv/[id]", "regex": "^/tv/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/tv/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/movie/[id]", "regex": "^/watch/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/watch/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/tv/[id]/[season]/[episode]", "regex": "^/watch/tv/([^/]+?)/([^/]+?)/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason", "nxtPepisode": "nxtPepisode" }, "namedRegex": "^/watch/tv/(?<nxtPid>[^/]+?)/(?<nxtPseason>[^/]+?)/(?<nxtPepisode>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
-var ConfigHeaders = [{ "source": "/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }], "regex": "^(?:/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js))(?:/)?$" }, { "source": "/api/webhook/:path*", "headers": [{ "key": "Cache-Control", "value": "no-store" }], "regex": "^/api/webhook(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$" }];
-var PrerenderManifest = { "version": 4, "routes": { "/premium/success": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/premium/success", "dataRoute": "/premium/success.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/profile": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/profile", "dataRoute": "/profile.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/premium": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/premium", "dataRoute": "/premium.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/watchlist": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/watchlist", "dataRoute": "/watchlist.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/login": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/login", "dataRoute": "/login.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/signup": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/signup", "dataRoute": "/signup.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": 3600, "initialExpireSeconds": 31536e3, "srcRoute": "/", "dataRoute": "/index.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/analytics": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/analytics", "dataRoute": "/dashboard/analytics.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/premium": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/premium", "dataRoute": "/dashboard/premium.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard", "dataRoute": "/dashboard.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/servers": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/servers", "dataRoute": "/dashboard/servers.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/users": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/users", "dataRoute": "/dashboard/users.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "895738abf5cfbb7e76f73fdd718bd8ea", "previewModeSigningKey": "922d79149b76c40c16c1415feec5a58156c7e88e3023194d5ae25d9ad0c70b56", "previewModeEncryptionKey": "ba6fad5d0588ba51c692506a5ab5ba83e8d03b20ea6eca7f1841b0fbba77be68" } };
+var NextConfig = { "env": {}, "webpack": null, "eslint": { "ignoreDuringBuilds": false }, "typescript": { "ignoreBuildErrors": false, "tsconfigPath": "tsconfig.json" }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.mjs", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [16, 32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 60, "formats": ["image/webp"], "maximumResponseBody": 5e7, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "remotePatterns": [{ "protocol": "https", "hostname": "image.tmdb.org" }, { "protocol": "https", "hostname": "lh3.googleusercontent.com" }, { "protocol": "https", "hostname": "avatars.githubusercontent.com" }], "unoptimized": true }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "amp": { "canonicalBase": "" }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "serverRuntimeConfig": {}, "publicRuntimeConfig": {}, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": {}, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "D:\\Faynx Streamx", "experimental": { "useSkewCookie": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 4294967294 } }, "cacheHandlers": {}, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "prerenderEarlyExit": true, "serverMinification": true, "serverSourceMaps": false, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "clientSegmentCache": false, "clientParamParsing": false, "dynamicOnHover": false, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "middlewarePrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 15, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "viewTransition": false, "routerBFCache": false, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": false, "staleTimes": { "dynamic": 0, "static": 300 }, "serverComponentsHmrCache": true, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "cacheComponents": false, "inlineCss": false, "useCache": false, "globalNotFound": false, "devtoolSegmentExplorer": true, "browserDebugInfoInTerminal": false, "optimizeRouterScrolling": false, "middlewareClientMaxBodySize": 10485760, "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.mjs", "turbopack": { "root": "D:\\Faynx Streamx" } };
+var BuildId = "build-1793539328694";
+var RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/admin", "regex": "^/admin(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin(?:/)?$" }, { "page": "/faq", "regex": "^/faq(?:/)?$", "routeKeys": {}, "namedRegex": "^/faq(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/movies", "regex": "^/movies(?:/)?$", "routeKeys": {}, "namedRegex": "^/movies(?:/)?$" }, { "page": "/profile", "regex": "^/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/profile(?:/)?$" }, { "page": "/redeem", "regex": "^/redeem(?:/)?$", "routeKeys": {}, "namedRegex": "^/redeem(?:/)?$" }, { "page": "/search", "regex": "^/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/search(?:/)?$" }, { "page": "/signup", "regex": "^/signup(?:/)?$", "routeKeys": {}, "namedRegex": "^/signup(?:/)?$" }, { "page": "/terms", "regex": "^/terms(?:/)?$", "routeKeys": {}, "namedRegex": "^/terms(?:/)?$" }, { "page": "/tv", "regex": "^/tv(?:/)?$", "routeKeys": {}, "namedRegex": "^/tv(?:/)?$" }, { "page": "/watch-party", "regex": "^/watch\\-party(?:/)?$", "routeKeys": {}, "namedRegex": "^/watch\\-party(?:/)?$" }], "dynamic": [{ "page": "/api/tv/[id]/season/[season]", "regex": "^/api/tv/([^/]+?)/season/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason" }, "namedRegex": "^/api/tv/(?<nxtPid>[^/]+?)/season/(?<nxtPseason>[^/]+?)(?:/)?$" }, { "page": "/api/watch-party/rooms/[code]", "regex": "^/api/watch\\-party/rooms/([^/]+?)(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/api/watch\\-party/rooms/(?<nxtPcode>[^/]+?)(?:/)?$" }, { "page": "/api/watch-party/rooms/[code]/messages", "regex": "^/api/watch\\-party/rooms/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/api/watch\\-party/rooms/(?<nxtPcode>[^/]+?)/messages(?:/)?$" }, { "page": "/movie/[id]", "regex": "^/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/tv/[id]", "regex": "^/tv/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/tv/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/movie/[id]", "regex": "^/watch/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/watch/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/tv/[id]/[season]/[episode]", "regex": "^/watch/tv/([^/]+?)/([^/]+?)/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason", "nxtPepisode": "nxtPepisode" }, "namedRegex": "^/watch/tv/(?<nxtPid>[^/]+?)/(?<nxtPseason>[^/]+?)/(?<nxtPepisode>[^/]+?)(?:/)?$" }, { "page": "/watch-party/[code]", "regex": "^/watch\\-party/([^/]+?)(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/watch\\-party/(?<nxtPcode>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
+var ConfigHeaders = [{ "source": "/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }], "regex": "^(?:/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js))(?:/)?$" }];
+var PrerenderManifest = { "version": 4, "routes": { "/watch-party": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/watch-party", "dataRoute": "/watch-party.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/login": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/login", "dataRoute": "/login.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": 3600, "initialExpireSeconds": 31536e3, "srcRoute": "/", "dataRoute": "/index.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/terms": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/terms", "dataRoute": "/terms.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/faq": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/faq", "dataRoute": "/faq.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/profile": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/profile", "dataRoute": "/profile.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/signup": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/signup", "dataRoute": "/signup.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/redeem": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/redeem", "dataRoute": "/redeem.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "371450672f55b27dc6c5a85c304994e9", "previewModeSigningKey": "e555fc5f95b2960e7fed1becc204d46235db2592836bb9afd912448c9558e904", "previewModeEncryptionKey": "5a43bf3cbf7fdb05d38f713df2a2dec15d9097a0f63b46701d586db5e2e9fd88" } };
 var MiddlewareManifest = { "version": 3, "middleware": {}, "functions": {}, "sortedMiddleware": [] };
-var AppPathRoutesManifest = { "/_not-found/page": "/_not-found", "/api/stripe/checkout/route": "/api/stripe/checkout", "/api/stripe/portal/route": "/api/stripe/portal", "/api/tv/[id]/season/[season]/route": "/api/tv/[id]/season/[season]", "/api/webhook/stripe/route": "/api/webhook/stripe", "/api/admin/payments/[id]/route": "/api/admin/payments/[id]", "/api/payments/settings/route": "/api/payments/settings", "/api/admin/payments/route": "/api/admin/payments", "/api/stripe/prices/route": "/api/stripe/prices", "/api/admin/settings/route": "/api/admin/settings", "/api/payments/manual/route": "/api/payments/manual", "/api/redeem/route": "/api/redeem", "/movies/page": "/movies", "/profile/page": "/profile", "/premium/page": "/premium", "/premium/success/page": "/premium/success", "/tv/page": "/tv", "/page": "/", "/watchlist/page": "/watchlist", "/watch/tv/[id]/[season]/[episode]/page": "/watch/tv/[id]/[season]/[episode]", "/login/page": "/login", "/search/page": "/search", "/movie/[id]/page": "/movie/[id]", "/signup/page": "/signup", "/watch/movie/[id]/page": "/watch/movie/[id]", "/tv/[id]/page": "/tv/[id]", "/dashboard/analytics/page": "/dashboard/analytics", "/dashboard/page": "/dashboard", "/dashboard/users/page": "/dashboard/users", "/dashboard/premium/page": "/dashboard/premium", "/dashboard/servers/page": "/dashboard/servers" };
+var AppPathsManifest = { "/api/rewards/route": "app/api/rewards/route.js", "/api/admin/route": "app/api/admin/route.js", "/api/session/route": "app/api/session/route.js", "/api/tv/[id]/season/[season]/route": "app/api/tv/[id]/season/[season]/route.js", "/api/watch-party/rooms/[code]/messages/route": "app/api/watch-party/rooms/[code]/messages/route.js", "/api/watch-party/rooms/[code]/route": "app/api/watch-party/rooms/[code]/route.js", "/api/redeem/route": "app/api/redeem/route.js", "/api/watch-party/rooms/route": "app/api/watch-party/rooms/route.js", "/_not-found/page": "app/_not-found/page.js", "/page": "app/page.js", "/movies/page": "app/movies/page.js", "/profile/page": "app/profile/page.js", "/redeem/page": "app/redeem/page.js", "/watch-party/[code]/page": "app/watch-party/[code]/page.js", "/tv/page": "app/tv/page.js", "/watch/tv/[id]/[season]/[episode]/page": "app/watch/tv/[id]/[season]/[episode]/page.js", "/watch-party/page": "app/watch-party/page.js", "/admin/page": "app/admin/page.js", "/login/page": "app/login/page.js", "/faq/page": "app/faq/page.js", "/movie/[id]/page": "app/movie/[id]/page.js", "/search/page": "app/search/page.js", "/signup/page": "app/signup/page.js", "/terms/page": "app/terms/page.js", "/watch/movie/[id]/page": "app/watch/movie/[id]/page.js", "/tv/[id]/page": "app/tv/[id]/page.js" };
+var AppPathRoutesManifest = { "/api/rewards/route": "/api/rewards", "/api/admin/route": "/api/admin", "/api/session/route": "/api/session", "/api/tv/[id]/season/[season]/route": "/api/tv/[id]/season/[season]", "/api/watch-party/rooms/[code]/messages/route": "/api/watch-party/rooms/[code]/messages", "/api/watch-party/rooms/[code]/route": "/api/watch-party/rooms/[code]", "/api/redeem/route": "/api/redeem", "/api/watch-party/rooms/route": "/api/watch-party/rooms", "/_not-found/page": "/_not-found", "/page": "/", "/movies/page": "/movies", "/profile/page": "/profile", "/redeem/page": "/redeem", "/watch-party/[code]/page": "/watch-party/[code]", "/tv/page": "/tv", "/watch/tv/[id]/[season]/[episode]/page": "/watch/tv/[id]/[season]/[episode]", "/watch-party/page": "/watch-party", "/admin/page": "/admin", "/login/page": "/login", "/faq/page": "/faq", "/movie/[id]/page": "/movie/[id]", "/search/page": "/search", "/signup/page": "/signup", "/terms/page": "/terms", "/watch/movie/[id]/page": "/watch/movie/[id]", "/tv/[id]/page": "/tv/[id]" };
 var FunctionsConfigManifest = { "version": 1, "functions": {} };
-var PagesManifest = { "/_error": "pages/_error.js", "/_app": "pages/_app.js", "/_document": "pages/_document.js", "/404": "pages/404.html" };
+var PagesManifest = { "/_app": "pages/_app.js", "/_error": "pages/_error.js", "/_document": "pages/_document.js", "/404": "pages/404.html" };
 process.env.NEXT_BUILD_ID = BuildId;
 process.env.OPEN_NEXT_BUILD_ID = NextConfig.deploymentId ?? BuildId;
 process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
@@ -1276,25 +1304,25 @@ function isExternal(url, host) {
 function convertFromQueryString(query) {
   if (query === "")
     return {};
-  const queryParts = query.split("&");
-  return getQueryFromIterator(queryParts.map((p) => {
-    const [key, value] = p.split("=");
-    return [key, value];
-  }));
+  return getQueryFromIterator(new URLSearchParams(query).entries());
 }
 function getUrlParts(url, isExternal2) {
+  const hashIndex = url.indexOf("#");
+  const hash = hashIndex === -1 ? "" : url.slice(hashIndex);
+  const urlWithoutHash = hashIndex === -1 ? url : url.slice(0, hashIndex);
   if (!isExternal2) {
     const regex2 = /\/([^?]*)\??(.*)/;
-    const match3 = url.match(regex2);
+    const match3 = urlWithoutHash.match(regex2);
     return {
       hostname: "",
-      pathname: url.startsWith("/") ? `/${match3?.[1] ?? ""}` : "",
+      pathname: urlWithoutHash.startsWith("/") ? `/${match3?.[1] ?? ""}` : "",
       protocol: "",
-      queryString: match3?.[2] ?? ""
+      queryString: match3?.[2] ?? "",
+      hash
     };
   }
   const regex = /^(https?:)\/\/?([^\/\s?]+)(\/[^?]*)?(\?.*)?/;
-  const match2 = url.match(regex);
+  const match2 = urlWithoutHash.match(regex);
   if (!match2) {
     throw new Error(`Invalid external URL: ${url}`);
   }
@@ -1302,7 +1330,8 @@ function getUrlParts(url, isExternal2) {
     protocol: match2[1] ?? "https:",
     hostname: match2[2],
     pathname: match2[3] ?? "",
-    queryString: match2[4]?.slice(1) ?? ""
+    queryString: match2[4]?.slice(1) ?? "",
+    hash
   };
 }
 function constructNextUrl(baseUrl, path3) {
@@ -1311,15 +1340,16 @@ function constructNextUrl(baseUrl, path3) {
   return url.href;
 }
 function convertToQueryString(query) {
-  const queryStrings = [];
+  const searchParams = new URLSearchParams();
   Object.entries(query).forEach(([key, value]) => {
     if (Array.isArray(value)) {
-      value.forEach((entry) => queryStrings.push(`${key}=${entry}`));
+      value.forEach((entry) => searchParams.append(key, entry));
     } else {
-      queryStrings.push(`${key}=${value}`);
+      searchParams.append(key, value);
     }
   });
-  return queryStrings.length > 0 ? `?${queryStrings.join("&")}` : "";
+  const queryString = searchParams.toString();
+  return queryString ? `?${queryString}` : "";
 }
 function getMiddlewareMatch(middlewareManifest2, functionsManifest) {
   if (functionsManifest?.functions?.["/_middleware"]) {
@@ -1370,7 +1400,7 @@ function normalizeLocationHeader(location, baseUrl, encodeQuery = false) {
 init_logger();
 
 // node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
-import { createHash } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 init_stream();
 
 // node_modules/@opennextjs/aws/dist/utils/cache.js
@@ -1461,15 +1491,170 @@ function getTagsFromValue(value) {
   }
 }
 
+// node_modules/@opennextjs/aws/dist/utils/routeCacheKey.js
+import { createHash } from "node:crypto";
+var ROUTE_CACHE_DIRECTORY = "route-cache";
+var DYNAMIC_ROUTE_REGEX = /\/\[[^/]+?\](?=\/|$)/;
+function useRouteCacheKeys(nextVersion) {
+  return compareSemver(nextVersion, ">=", "15.5.27") && compareSemver(nextVersion, "<", "16.0.0") || compareSemver(nextVersion, ">=", "16.3.8");
+}
+function normalizePagePath(page) {
+  if (/^\/index(\/|$)/.test(page) && !DYNAMIC_ROUTE_REGEX.test(page)) {
+    return `/index${page}`;
+  }
+  if (page === "/") {
+    return "/index";
+  }
+  return page.startsWith("/") ? page : `/${page}`;
+}
+function normalizeAppPath(entry) {
+  const pathname = entry.split("/").reduce((acc, segment, index, segments) => {
+    if (!segment)
+      return acc;
+    if (segment.startsWith("(") && segment.endsWith(")"))
+      return acc;
+    if (segment.startsWith("@"))
+      return acc;
+    if ((segment === "page" || segment === "route") && index === segments.length - 1) {
+      return acc;
+    }
+    return `${acc}/${segment}`;
+  }, "");
+  return pathname === "" ? "/" : pathname;
+}
+function compareAppPaths(a, b) {
+  const aHasSlot = a.includes("/@");
+  const bHasSlot = b.includes("/@");
+  if (aHasSlot && !bHasSlot)
+    return -1;
+  if (!aHasSlot && bHasSlot)
+    return 1;
+  return a.localeCompare(b);
+}
+function selectAppPageEntry(route, appPaths) {
+  let entry;
+  for (const appPath of appPaths) {
+    if (normalizeAppPath(appPath).replace(/%5F/g, "_") !== route)
+      continue;
+    if (entry === void 0 || compareAppPaths(entry, appPath) < 0) {
+      entry = appPath;
+    }
+  }
+  return entry;
+}
+function getRouteCacheOwner(sourceRoute, { appPaths, pagesManifest }) {
+  const appEntry = selectAppPageEntry(sourceRoute, appPaths);
+  if (appEntry) {
+    return {
+      kind: appEntry.endsWith("/route") ? "APP_ROUTE" : "APP_PAGE",
+      sourceRoute: appEntry
+    };
+  }
+  if (Object.hasOwn(pagesManifest, sourceRoute)) {
+    return { kind: "PAGES", sourceRoute };
+  }
+  return void 0;
+}
+function normalizeLocalePath(pathname, locales) {
+  const segment = pathname.split("/", 2)[1]?.toLowerCase();
+  const locale = locales?.find((l) => l.toLowerCase() === segment);
+  if (!locale) {
+    return pathname;
+  }
+  return pathname.slice(locale.length + 1) || "/";
+}
+function getDynamicRouteCachePathname(pathname, locales) {
+  if (normalizeLocalePath(pathname, locales) !== "/index") {
+    return pathname;
+  }
+  return pathname.slice(0, -"/index".length) || "/";
+}
+function getPrerenderRouteCacheKey(pathname, manifests) {
+  const { routes, dynamicRoutes } = manifests.prerenderManifest;
+  const prerender = Object.hasOwn(routes, pathname) ? routes[pathname] : void 0;
+  const fallback = !prerender && Object.hasOwn(dynamicRoutes, pathname) ? dynamicRoutes[pathname] : void 0;
+  if (!prerender && !fallback) {
+    return void 0;
+  }
+  const sourceRoute = prerender ? prerender.srcRoute : fallback?.fallbackSourceRoute ?? pathname;
+  let owner;
+  if (sourceRoute) {
+    owner = getRouteCacheOwner(sourceRoute, manifests);
+  } else {
+    owner = getRouteCacheOwner(pathname, manifests);
+    if (!owner && manifests.locales?.length) {
+      const pagesOwner = getRouteCacheOwner(normalizeLocalePath(pathname, manifests.locales), manifests);
+      owner = pagesOwner?.kind === "PAGES" ? pagesOwner : void 0;
+    }
+  }
+  return owner ? getRouteCacheKey(pathname, owner) : void 0;
+}
+function getRouteCacheKey(pathname, owner) {
+  const source = createHash("sha256").update(owner.sourceRoute).digest("hex");
+  return `/${ROUTE_CACHE_DIRECTORY}/${owner.kind}/${source}/$${normalizePagePath(pathname)}`;
+}
+
 // node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
 init_logger();
+
+// node_modules/@opennextjs/aws/dist/core/routing/routeMatcher.js
+var optionalLocalePrefixRegex = `^/(?:${RoutesManifest.locales.map((locale) => `${locale}/?`).join("|")})?`;
+var optionalBasepathPrefixRegex = RoutesManifest.basePath ? `^${RoutesManifest.basePath}/?` : "^/";
+var optionalPrefix = optionalLocalePrefixRegex.replace("^/", optionalBasepathPrefixRegex);
+function routeMatcher(routeDefinitions) {
+  const regexp = routeDefinitions.map((route) => ({
+    page: route.page,
+    regexp: new RegExp(route.regex.replace("^/", optionalPrefix))
+  }));
+  const appPathsSet = /* @__PURE__ */ new Set();
+  const routePathsSet = /* @__PURE__ */ new Set();
+  for (const [k, v] of Object.entries(AppPathRoutesManifest)) {
+    if (k.endsWith("page")) {
+      appPathsSet.add(v);
+    } else if (k.endsWith("route")) {
+      routePathsSet.add(v);
+    }
+  }
+  return function matchRoute(path3) {
+    const foundRoutes = regexp.filter((route) => route.regexp.test(path3));
+    return foundRoutes.map((foundRoute) => {
+      let routeType = "page";
+      if (appPathsSet.has(foundRoute.page)) {
+        routeType = "app";
+      } else if (routePathsSet.has(foundRoute.page)) {
+        routeType = "route";
+      }
+      return {
+        route: foundRoute.page,
+        type: routeType
+      };
+    });
+  };
+}
+var staticRouteMatcher = routeMatcher([
+  ...RoutesManifest.routes.static,
+  ...getStaticAPIRoutes()
+]);
+var dynamicRouteMatcher = routeMatcher(RoutesManifest.routes.dynamic);
+function getStaticAPIRoutes() {
+  const createRouteDefinition = (route) => ({
+    page: route,
+    regex: `^${route}(?:/)?$`
+  });
+  const dynamicRoutePages = new Set(RoutesManifest.routes.dynamic.map(({ page }) => page));
+  const pagesStaticAPIRoutes = Object.keys(PagesManifest).filter((route) => route.startsWith("/api/") && !dynamicRoutePages.has(route)).map(createRouteDefinition);
+  const appPathsStaticAPIRoutes = Object.values(AppPathRoutesManifest).filter((route) => (route.startsWith("/api/") || route === "/api") && !dynamicRoutePages.has(route)).map(createRouteDefinition);
+  return [...pagesStaticAPIRoutes, ...appPathsStaticAPIRoutes];
+}
+
+// node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
 var CACHE_ONE_YEAR = 60 * 60 * 24 * 365;
 var CACHE_ONE_MONTH = 60 * 60 * 24 * 30;
 var VARY_HEADER = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url";
 var NEXT_SEGMENT_PREFETCH_HEADER = "next-router-segment-prefetch";
 var NEXT_PRERENDER_HEADER = "x-nextjs-prerender";
 var NEXT_POSTPONED_HEADER = "x-nextjs-postponed";
-async function computeCacheControl(path3, body, host, revalidate, lastModified, isStaleFromTagCache = false) {
+async function computeCacheControl(path3, body, host, revalidate, lastModified, isStaleFromTagCache = false, revalidationPath = path3, revalidationKey = path3) {
   let finalRevalidate = CACHE_ONE_YEAR;
   const existingRoute = Object.entries(PrerenderManifest?.routes ?? {}).find((p) => p[0] === path3)?.[1];
   if (revalidate === void 0 && existingRoute) {
@@ -1478,8 +1663,8 @@ async function computeCacheControl(path3, body, host, revalidate, lastModified, 
     finalRevalidate = revalidate === false ? CACHE_ONE_YEAR : revalidate;
   }
   const age = Math.round((Date.now() - (lastModified ?? 0)) / 1e3);
-  const hash = (str) => createHash("md5").update(str).digest("hex");
-  const etag = hash(body);
+  const hash = (str) => createHash2("md5").update(str).digest("hex");
+  const etag = `"${hash(body)}"`;
   if (revalidate === 0) {
     return {
       [CACHE_CONTROL_HEADER]: NO_STORE_CACHE_CONTROL,
@@ -1501,7 +1686,7 @@ async function computeCacheControl(path3, body, host, revalidate, lastModified, 
       isStaleFromTagCache
     });
     if (isStale2) {
-      let url = NextConfig.trailingSlash ? `${path3}/` : path3;
+      let url = NextConfig.trailingSlash && revalidationPath !== "/" ? `${revalidationPath}/` : revalidationPath;
       if (NextConfig.basePath) {
         url = `${NextConfig.basePath}${url}`;
       }
@@ -1512,8 +1697,8 @@ async function computeCacheControl(path3, body, host, revalidate, lastModified, 
           eTag: etag,
           lastModified: lastModified ?? Date.now()
         },
-        MessageDeduplicationId: hash(`${path3}-${lastModified}-${etag}`),
-        MessageGroupId: generateMessageGroupId(path3)
+        MessageDeduplicationId: hash(`${revalidationKey}-${lastModified}-${etag}`),
+        MessageGroupId: generateMessageGroupId(revalidationKey)
       });
     }
     return {
@@ -1532,23 +1717,25 @@ function getBodyForAppRouter(event, cachedValue) {
   if (cachedValue.type !== "app") {
     throw new Error("getBodyForAppRouter called with non-app cache value");
   }
-  const segmentHeader = `${event.headers[NEXT_SEGMENT_PREFETCH_HEADER]}`;
-  const isSegmentResponse = Boolean(segmentHeader) && segmentHeader in (cachedValue.segmentData || {}) && !NextConfig.experimental?.prefetchInlining;
-  if (isSegmentResponse) {
-    return {
-      body: cachedValue.segmentData[segmentHeader],
-      additionalHeaders: {
-        [NEXT_PRERENDER_HEADER]: "1",
-        [NEXT_POSTPONED_HEADER]: "2"
-      }
-    };
+  const segmentHeader = event.headers[NEXT_SEGMENT_PREFETCH_HEADER];
+  if (typeof segmentHeader === "string" && cachedValue.segmentData) {
+    if (Object.hasOwn(cachedValue.segmentData, segmentHeader)) {
+      return {
+        body: cachedValue.segmentData[segmentHeader],
+        additionalHeaders: {
+          [NEXT_PRERENDER_HEADER]: "1",
+          [NEXT_POSTPONED_HEADER]: "2"
+        }
+      };
+    }
+    return void 0;
   }
   if (cachedValue.rsc === void 0) {
     return void 0;
   }
   return { body: cachedValue.rsc, additionalHeaders: {} };
 }
-async function generateResult(event, localizedPath, cachedValue, lastModified, isStaleFromTagCache = false) {
+async function generateResult(event, localizedPath, cachedValue, lastModified, isStaleFromTagCache = false, cacheKey = localizedPath, revalidationPath = localizedPath) {
   debug("Returning result from experimental cache");
   let body;
   let type = "application/octet-stream";
@@ -1575,8 +1762,8 @@ async function generateResult(event, localizedPath, cachedValue, lastModified, i
     debug("Missing body in the cache entry, falling back to the server");
     return void 0;
   }
-  const cacheControl = await computeCacheControl(localizedPath, body, event.headers.host, cachedValue.revalidate, lastModified, isStaleFromTagCache);
-  const statusCode = event.rewriteStatusCode ?? cachedValue.meta?.status ?? 200;
+  const cacheControl = await computeCacheControl(localizedPath, body, event.headers.host, cachedValue.revalidate, lastModified, isStaleFromTagCache, revalidationPath, cacheKey);
+  const statusCode = computeStatusCode(event.rewriteStatusCode, cachedValue.meta?.status);
   const headers = {
     ...cacheControl,
     "content-type": type,
@@ -1593,14 +1780,64 @@ async function generateResult(event, localizedPath, cachedValue, lastModified, i
     headers
   };
 }
+function computeStatusCode(rewriteStatusCode, cachedStatusCode) {
+  if (cachedStatusCode !== void 0 && cachedStatusCode !== 200) {
+    return cachedStatusCode;
+  }
+  return rewriteStatusCode ?? cachedStatusCode ?? 200;
+}
 function escapePathDelimiters(segment, escapeEncoded) {
   return segment.replace(new RegExp(`([/#?]${escapeEncoded ? "|%(2f|23|3f|5c)" : ""})`, "gi"), (char) => encodeURIComponent(char));
 }
 function decodePathParams(pathname) {
   return pathname.split("/").map((segment) => escapePathDelimiters(decodeURIComponent(segment), true)).join("/");
 }
-async function cacheInterceptor(event) {
+var routeCacheManifests;
+function getRouteCacheManifests() {
+  routeCacheManifests ??= {
+    prerenderManifest: {
+      routes: PrerenderManifest?.routes ?? {},
+      dynamicRoutes: PrerenderManifest?.dynamicRoutes ?? {}
+    },
+    appPaths: Object.keys(AppPathsManifest ?? {}),
+    pagesManifest: PagesManifest ?? {},
+    locales: NextConfig.i18n?.locales
+  };
+  return routeCacheManifests;
+}
+function getCacheKey(event, localizedPath, resolvedRoutes) {
+  if (!useRouteCacheKeys(globalThis.nextVersion)) {
+    const isISR = Object.keys(PrerenderManifest?.routes ?? {}).includes(localizedPath) || Object.values(PrerenderManifest?.dynamicRoutes ?? {}).some((dr) => new RegExp(dr.routeRegex).test(localizedPath));
+    if (!isISR)
+      return void 0;
+    return localizedPath === "/" ? "/index" : localizedPath;
+  }
+  const manifests = getRouteCacheManifests();
+  if (Object.hasOwn(manifests.prerenderManifest.routes, localizedPath)) {
+    const manifestKey = getPrerenderRouteCacheKey(localizedPath, manifests);
+    const selectedRoute = resolvedRoutes?.[0];
+    if (resolvedRoutes && !selectedRoute)
+      return void 0;
+    if (!selectedRoute)
+      return manifestKey;
+    const selectedOwner = getRouteCacheOwner(selectedRoute.route, manifests);
+    if (!selectedOwner)
+      return void 0;
+    const selectedKey = getRouteCacheKey(localizedPath, selectedOwner);
+    return selectedKey === manifestKey ? manifestKey : void 0;
+  }
+  const dynamicRoute = resolvedRoutes ? resolvedRoutes[0] : dynamicRouteMatcher(event.rawPath)[0];
+  const dynamicPrerender = dynamicRoute ? manifests.prerenderManifest.dynamicRoutes[dynamicRoute.route] : void 0;
+  if (!dynamicRoute || !dynamicPrerender || dynamicPrerender.fallback !== null) {
+    return void 0;
+  }
+  const owner = getRouteCacheOwner(dynamicRoute.route, manifests);
+  return owner ? getRouteCacheKey(getDynamicRouteCachePathname(localizedPath, manifests.locales), owner) : void 0;
+}
+async function cacheInterceptor(event, resolvedRoutes) {
   if (Boolean(event.headers["next-action"]) || Boolean(event.headers[PRERENDER_REVALIDATE_HEADER]))
+    return event;
+  if (event.method !== "GET" && event.method !== "HEAD")
     return event;
   const cookies = event.headers.cookie || "";
   const hasPreviewData = cookies.includes("__prerender_bypass") || cookies.includes("__next_preview_data");
@@ -1608,21 +1845,20 @@ async function cacheInterceptor(event) {
     debug("Preview mode detected, passing through to handler");
     return event;
   }
-  let localizedPath = localizePath(event);
-  if (NextConfig.basePath) {
-    localizedPath = localizedPath.replace(NextConfig.basePath, "");
-  }
+  const basePath = NextConfig.basePath;
+  const pathWithoutBasePath = !basePath ? event.rawPath : event.rawPath === basePath ? "/" : event.rawPath.startsWith(`${basePath}/`) ? event.rawPath.slice(basePath.length) : event.rawPath;
+  let localizedPath = localizePath({ ...event, rawPath: pathWithoutBasePath });
   localizedPath = localizedPath.replace(/\/$/, "");
+  const revalidationPath = localizedPath || "/";
   try {
     localizedPath = decodePathParams(localizedPath) || "/";
   } catch {
     return event;
   }
-  const cacheKey = localizedPath === "/" ? "/index" : localizedPath;
   debug("Checking cache for", localizedPath, PrerenderManifest);
-  const isISR = Object.keys(PrerenderManifest?.routes ?? {}).includes(localizedPath) || Object.values(PrerenderManifest?.dynamicRoutes ?? {}).some((dr) => new RegExp(dr.routeRegex).test(localizedPath));
-  debug("isISR", isISR);
-  if (isISR) {
+  const cacheKey = getCacheKey(event, localizedPath, resolvedRoutes);
+  debug("cacheKey", cacheKey);
+  if (cacheKey) {
     try {
       const cachedData = await globalThis.incrementalCache.get(cacheKey);
       debug("cached data in interceptor", cachedData);
@@ -1641,11 +1877,11 @@ async function cacheInterceptor(event) {
       switch (cachedData?.value?.type) {
         case "app":
         case "page": {
-          const result = await generateResult(event, localizedPath, cachedData.value, cachedData.lastModified, _isStale);
+          const result = await generateResult(event, localizedPath, cachedData.value, cachedData.lastModified, _isStale, cacheKey, revalidationPath);
           return result ?? event;
         }
         case "redirect": {
-          const cacheControl = await computeCacheControl(localizedPath, "", host, cachedData.value.revalidate, cachedData.lastModified, _isStale);
+          const cacheControl = await computeCacheControl(localizedPath, "", host, cachedData.value.revalidate, cachedData.lastModified, _isStale, revalidationPath, cacheKey);
           return {
             type: "core",
             statusCode: cachedData.value.meta?.status ?? 307,
@@ -1658,9 +1894,9 @@ async function cacheInterceptor(event) {
           };
         }
         case "route": {
-          const cacheControl = await computeCacheControl(localizedPath, cachedData.value.body, host, cachedData.value.revalidate, cachedData.lastModified, _isStale);
+          const cacheControl = await computeCacheControl(localizedPath, cachedData.value.body, host, cachedData.value.revalidate, cachedData.lastModified, _isStale, revalidationPath, cacheKey);
           const isBinary = isBinaryContentType(String(cachedData.value.meta?.headers?.["content-type"]));
-          const statusCode = event.rewriteStatusCode ?? cachedData.value.meta?.status ?? 200;
+          const statusCode = computeStatusCode(event.rewriteStatusCode, cachedData.value.meta?.status);
           const headers = {
             ...cacheControl,
             ...cachedData.value.meta?.headers,
@@ -2072,68 +2308,41 @@ function normalizeRepeatedSlashes(url) {
 // node_modules/@opennextjs/aws/dist/core/routing/matcher.js
 init_stream();
 init_logger();
-
-// node_modules/@opennextjs/aws/dist/core/routing/routeMatcher.js
-var optionalLocalePrefixRegex = `^/(?:${RoutesManifest.locales.map((locale) => `${locale}/?`).join("|")})?`;
-var optionalBasepathPrefixRegex = RoutesManifest.basePath ? `^${RoutesManifest.basePath}/?` : "^/";
-var optionalPrefix = optionalLocalePrefixRegex.replace("^/", optionalBasepathPrefixRegex);
-function routeMatcher(routeDefinitions) {
-  const regexp = routeDefinitions.map((route) => ({
-    page: route.page,
-    regexp: new RegExp(route.regex.replace("^/", optionalPrefix))
-  }));
-  const appPathsSet = /* @__PURE__ */ new Set();
-  const routePathsSet = /* @__PURE__ */ new Set();
-  for (const [k, v] of Object.entries(AppPathRoutesManifest)) {
-    if (k.endsWith("page")) {
-      appPathsSet.add(v);
-    } else if (k.endsWith("route")) {
-      routePathsSet.add(v);
-    }
+var compiledRegExps = /* @__PURE__ */ new Map();
+function getCompiledRegExp(pattern, flags2 = "") {
+  const key = `/${pattern}/${flags2}`;
+  let regExp = compiledRegExps.get(key);
+  if (!regExp) {
+    regExp = new RegExp(pattern, flags2);
+    compiledRegExps.set(key, regExp);
   }
-  return function matchRoute(path3) {
-    const foundRoutes = regexp.filter((route) => route.regexp.test(path3));
-    return foundRoutes.map((foundRoute) => {
-      let routeType = "page";
-      if (appPathsSet.has(foundRoute.page)) {
-        routeType = "app";
-      } else if (routePathsSet.has(foundRoute.page)) {
-        routeType = "route";
-      }
-      return {
-        route: foundRoute.page,
-        type: routeType
-      };
-    });
-  };
+  regExp.lastIndex = 0;
+  return regExp;
 }
-var staticRouteMatcher = routeMatcher([
-  ...RoutesManifest.routes.static,
-  ...getStaticAPIRoutes()
-]);
-var dynamicRouteMatcher = routeMatcher(RoutesManifest.routes.dynamic);
-function getStaticAPIRoutes() {
-  const createRouteDefinition = (route) => ({
-    page: route,
-    regex: `^${route}(?:/)?$`
-  });
-  const dynamicRoutePages = new Set(RoutesManifest.routes.dynamic.map(({ page }) => page));
-  const pagesStaticAPIRoutes = Object.keys(PagesManifest).filter((route) => route.startsWith("/api/") && !dynamicRoutePages.has(route)).map(createRouteDefinition);
-  const appPathsStaticAPIRoutes = Object.values(AppPathRoutesManifest).filter((route) => (route.startsWith("/api/") || route === "/api") && !dynamicRoutePages.has(route)).map(createRouteDefinition);
-  return [...pagesStaticAPIRoutes, ...appPathsStaticAPIRoutes];
+function matchHasValue(value, pattern) {
+  if (!value)
+    return false;
+  if (!pattern)
+    return true;
+  const candidate = Array.isArray(value) ? value.at(-1) : value;
+  return candidate !== void 0 && getCompiledRegExp(`^${pattern}$`).test(candidate);
 }
-
-// node_modules/@opennextjs/aws/dist/core/routing/matcher.js
+function getHostname(headers) {
+  return headers.host?.split(":", 1)[0].toLowerCase();
+}
+function getSafeParamName(name) {
+  return name.replaceAll(/[^a-zA-Z]/g, "");
+}
 var routeHasMatcher = (headers, cookies, query) => (redirect) => {
   switch (redirect.type) {
     case "header":
-      return !!headers?.[redirect.key.toLowerCase()] && new RegExp(redirect.value ?? "").test(headers[redirect.key.toLowerCase()] ?? "");
+      return matchHasValue(headers[redirect.key.toLowerCase()], redirect.value);
     case "cookie":
-      return !!cookies?.[redirect.key] && new RegExp(redirect.value ?? "").test(cookies[redirect.key] ?? "");
+      return matchHasValue(cookies[redirect.key], redirect.value);
     case "query":
-      return query[redirect.key] && Array.isArray(redirect.value) ? redirect.value.reduce((prev, current) => prev || new RegExp(current).test(query[redirect.key]), false) : new RegExp(redirect.value ?? "").test(query[redirect.key] ?? "");
+      return matchHasValue(query[redirect.key], redirect.value);
     case "host":
-      return headers?.host !== "" && new RegExp(redirect.value ?? "").test(headers.host);
+      return matchHasValue(getHostname(headers), redirect.value);
     default:
       return false;
   }
@@ -2151,12 +2360,33 @@ var getParamsFromSource = (source) => (value) => {
   return _match ? _match.params : {};
 };
 var computeParamHas = (headers, cookies, query) => (has) => {
-  if (!has.value)
-    return {};
-  const matcher = new RegExp(`^${has.value}$`);
-  const fromSource = (value) => {
+  if (!has.value) {
+    let key;
+    let value;
+    switch (has.type) {
+      case "header":
+        key = has.key.toLowerCase();
+        value = headers[key];
+        break;
+      case "cookie":
+        key = has.key;
+        value = cookies[key];
+        break;
+      case "query":
+        key = has.key;
+        value = query[key];
+        break;
+      case "host":
+        return {};
+    }
+    return value ? { [getSafeParamName(key)]: value } : {};
+  }
+  const matcher = getCompiledRegExp(`^${has.value}$`);
+  const fromSource = (value, implicitKey) => {
     const matches = value.match(matcher);
-    return matches?.groups ?? {};
+    if (matches?.groups)
+      return matches.groups;
+    return implicitKey && matches?.[0] ? { [implicitKey]: matches[0] } : {};
   };
   switch (has.type) {
     case "header":
@@ -2164,35 +2394,57 @@ var computeParamHas = (headers, cookies, query) => (has) => {
     case "cookie":
       return fromSource(cookies[has.key] ?? "");
     case "query":
-      return Array.isArray(query[has.key]) ? fromSource(query[has.key].join(",")) : fromSource(query[has.key] ?? "");
+      return fromSource(Array.isArray(query[has.key]) ? query[has.key].at(-1) ?? "" : query[has.key] ?? "");
     case "host":
-      return fromSource(headers.host ?? "");
+      return fromSource(getHostname(headers) ?? "", "host");
   }
 };
-function convertMatch(match2, toDestination, destination) {
-  if (!match2) {
-    return destination;
+function compileNonPath(value, params) {
+  if (!value.includes(":"))
+    return value;
+  let compiledValue = value;
+  for (const key of Object.keys(params)) {
+    if (!compiledValue.includes(`:${key}`))
+      continue;
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    compiledValue = compiledValue.replace(getCompiledRegExp(`:${escapedKey}\\*`, "g"), `:${key}--ESCAPED_PARAM_ASTERISKS`).replace(getCompiledRegExp(`:${escapedKey}\\?`, "g"), `:${key}--ESCAPED_PARAM_QUESTION`).replace(getCompiledRegExp(`:${escapedKey}\\+`, "g"), `:${key}--ESCAPED_PARAM_PLUS`).replace(getCompiledRegExp(`:${escapedKey}(?!\\w)`, "g"), `--ESCAPED_PARAM_COLON${key}`);
   }
-  const { params } = match2;
-  const isUsingParams = Object.keys(params).length > 0;
-  return isUsingParams ? toDestination(params) : destination;
+  compiledValue = compiledValue.replace(/(:|\*|\?|\+|\(|\)|\{|\})/g, "\\$1").replaceAll("--ESCAPED_PARAM_PLUS", "+").replaceAll("--ESCAPED_PARAM_COLON", ":").replaceAll("--ESCAPED_PARAM_QUESTION", "?").replaceAll("--ESCAPED_PARAM_ASTERISKS", "*");
+  return compile(`/${compiledValue}`, { validate: false })(params).slice(1);
+}
+function compileQueryString(queryString, params) {
+  return queryString.split("&").map((part) => {
+    const separator = part.indexOf("=");
+    if (separator === -1)
+      return part;
+    const key = part.slice(0, separator + 1);
+    return `${key}${compileNonPath(part.slice(separator + 1), params)}`;
+  }).join("&");
 }
 function getNextConfigHeaders(event, configHeaders) {
   if (!configHeaders) {
     return {};
   }
   const matcher = routeHasMatcher(event.headers, event.cookies, event.query);
+  const computeHas = computeParamHas(event.headers, event.cookies, event.query);
   const requestHeaders = {};
   const localizedRawPath = localizePath(event);
   for (const { headers, has, missing, regex, source, locale } of configHeaders) {
     const path3 = locale === false ? event.rawPath : localizedRawPath;
-    if (new RegExp(regex).test(path3) && checkHas(matcher, has) && checkHas(matcher, missing, true)) {
+    if (getCompiledRegExp(regex).test(path3) && checkHas(matcher, has) && checkHas(matcher, missing, true)) {
       const fromSource = match(source);
       const _match = fromSource(path3);
+      const params = {
+        ..._match ? _match.params : {},
+        ...has?.reduce((acc, cur) => {
+          return Object.assign(acc, computeHas(cur));
+        }, {})
+      };
+      const hasParams = Object.keys(params).length > 0;
       headers.forEach((h) => {
         try {
-          const key = convertMatch(_match, compile(h.key), h.key);
-          const value = convertMatch(_match, compile(h.value), h.value);
+          const key = hasParams ? compileNonPath(h.key, params) : h.key;
+          const value = hasParams ? compileNonPath(h.value, params) : h.value;
           requestHeaders[key] = value;
         } catch {
           debug(`Error matching header ${h.key} with value ${h.value}`);
@@ -2203,59 +2455,67 @@ function getNextConfigHeaders(event, configHeaders) {
   }
   return requestHeaders;
 }
-function handleRewrites(event, rewrites) {
+function handleRewrites(event, rewrites, appendParamsToQuery = true) {
   const { rawPath, headers, query, cookies, url } = event;
   const localizedRawPath = localizePath(event);
   const matcher = routeHasMatcher(headers, cookies, query);
   const computeHas = computeParamHas(headers, cookies, query);
   const rewrite = rewrites.find((route) => {
     const path3 = route.locale === false ? rawPath : localizedRawPath;
-    return new RegExp(route.regex).test(path3) && checkHas(matcher, route.has) && checkHas(matcher, route.missing, true);
+    return getCompiledRegExp(route.regex).test(path3) && checkHas(matcher, route.has) && checkHas(matcher, route.missing, true);
   });
   let finalQuery = query;
   let rewrittenUrl = url;
   const isExternalRewrite = isExternal(rewrite?.destination);
   debug("isExternalRewrite", isExternalRewrite);
   if (rewrite) {
-    const { pathname, protocol, hostname, queryString } = getUrlParts(rewrite.destination, isExternalRewrite);
+    const { pathname, protocol, hostname, queryString, hash } = getUrlParts(rewrite.destination, isExternalRewrite);
     const pathToUse = rewrite.locale === false ? rawPath : localizedRawPath;
-    debug("urlParts", { pathname, protocol, hostname, queryString });
-    const toDestinationPath = compile(escapeRegex(pathname, { isPath: true }));
-    const toDestinationHost = compile(escapeRegex(hostname));
-    const toDestinationQuery = compile(escapeRegex(queryString));
+    debug("urlParts", { pathname, protocol, hostname, queryString, hash });
+    const compileOptions = { validate: false };
+    const toDestinationPath = compile(escapeRegex(pathname, { isPath: true }), compileOptions);
+    const toDestinationHost = compile(escapeRegex(hostname).replace(/:(\d+)$/, "\\:$1"), { ...compileOptions, encode: encodeURIComponent });
     const params = {
       // params for the source
       ...getParamsFromSource(match(escapeRegex(rewrite.source, { isPath: true })))(pathToUse),
       // params for the has
       ...rewrite.has?.reduce((acc, cur) => {
         return Object.assign(acc, computeHas(cur));
-      }, {}),
-      // params for the missing
-      ...rewrite.missing?.reduce((acc, cur) => {
-        return Object.assign(acc, computeHas(cur));
       }, {})
     };
     const isUsingParams = Object.keys(params).length > 0;
+    const queryParams = Object.fromEntries(Object.entries(params).filter(([key]) => key !== "nextInternalLocale"));
+    const destinationParams = [
+      ...parse2(escapeRegex(`${pathname}${hash}`, { isPath: true })),
+      ...hostname ? parse2(escapeRegex(hostname).replace(/:(\d+)$/, "\\:$1")) : []
+    ].flatMap((token) => typeof token === "string" ? [] : [String(token.name)]);
     let rewrittenQuery = queryString;
     let rewrittenHost = hostname;
-    let rewrittenPath = pathname;
+    let rewrittenHash = hash;
+    let rewrittenPath = unescapeRegex(toDestinationPath(params));
+    if (pathname.startsWith("/") && !rewrittenPath.startsWith("/")) {
+      rewrittenPath = `/${rewrittenPath}`;
+    }
     if (isUsingParams) {
-      rewrittenPath = unescapeRegex(toDestinationPath(params));
       rewrittenHost = unescapeRegex(toDestinationHost(params));
-      rewrittenQuery = unescapeRegex(toDestinationQuery(params));
+      rewrittenQuery = compileQueryString(queryString, params);
+      rewrittenHash = compileNonPath(hash, params);
     }
     if (NextConfig.i18n && !isExternalRewrite) {
-      const strippedPathLocale = rewrittenPath.replace(new RegExp(`^/(${NextConfig.i18n.locales.join("|")})`), "");
+      const strippedPathLocale = rewrittenPath.replace(getCompiledRegExp(`^/(${NextConfig.i18n.locales.join("|")})`), "");
       if (strippedPathLocale.startsWith("/api/")) {
         rewrittenPath = strippedPathLocale;
       }
     }
     rewrittenUrl = isExternalRewrite ? `${protocol}//${rewrittenHost}${rewrittenPath}` : new URL(rewrittenPath, event.url).href;
+    const destinationQuery = convertFromQueryString(rewrittenQuery);
     finalQuery = {
       ...query,
-      ...convertFromQueryString(rewrittenQuery)
+      ...!appendParamsToQuery || Object.keys(queryParams).some((key) => destinationParams.includes(key)) ? {} : queryParams,
+      ...destinationQuery
     };
     rewrittenUrl += convertToQueryString(finalQuery);
+    rewrittenUrl += rewrittenHash;
     debug("rewrittenUrl", { rewrittenUrl, finalQuery, isUsingParams });
   }
   return {
@@ -2268,6 +2528,22 @@ function handleRewrites(event, rewrites) {
     __rewrite: rewrite,
     isExternalRewrite
   };
+}
+function handleBeforeFilesRewrites(event, rewrites) {
+  let result = {
+    internalEvent: event,
+    __rewrite: void 0,
+    isExternalRewrite: false
+  };
+  for (const rewrite of rewrites) {
+    const rewriteResult = handleRewrites(result.internalEvent, [rewrite]);
+    if (!rewriteResult.__rewrite)
+      continue;
+    result = rewriteResult;
+    if (result.isExternalRewrite)
+      break;
+  }
+  return result;
 }
 function handleRepeatedSlashRedirect(event) {
   if (event.rawPath.match(/(\\|\/\/)/)) {
@@ -2329,7 +2605,7 @@ function handleRedirects(event, redirects) {
   const localeRedirect = handleLocaleRedirect(event);
   if (localeRedirect)
     return localeRedirect;
-  const { internalEvent, __rewrite } = handleRewrites(event, redirects.filter((r) => !r.internal));
+  const { internalEvent, __rewrite } = handleRewrites(event, redirects.filter((r) => !r.internal), false);
   if (__rewrite && !__rewrite.internal) {
     return {
       type: event.type,
@@ -2377,10 +2653,7 @@ function handleFallbackFalse(internalEvent, prerenderManifest) {
   const { rawPath } = internalEvent;
   const { dynamicRoutes = {}, routes = {} } = prerenderManifest ?? {};
   const prerenderedFallbackRoutes = Object.entries(dynamicRoutes).filter(([, { fallback }]) => fallback === false);
-  const routeFallback = prerenderedFallbackRoutes.some(([, { routeRegex }]) => {
-    const routeRegexExp = new RegExp(routeRegex);
-    return routeRegexExp.test(rawPath);
-  });
+  const routeFallback = prerenderedFallbackRoutes.some(([, { routeRegex }]) => getCompiledRegExp(routeRegex).test(rawPath));
   const locales = NextConfig.i18n?.locales;
   const routesAlreadyHaveLocale = locales?.includes(rawPath.split("/")[1]) || // If we don't use locales, we don't need to add the default locale
   locales === void 0;
@@ -2416,6 +2689,7 @@ function handleFallbackFalse(internalEvent, prerenderManifest) {
 }
 
 // node_modules/@opennextjs/aws/dist/core/routing/middleware.js
+init_util();
 init_stream();
 init_utils();
 var middlewareManifest = MiddlewareManifest;
@@ -2476,21 +2750,29 @@ async function handleMiddleware(internalEvent, initialSearch, middlewareLoader =
   ];
   const xMiddlewareKey = "x-middleware-request-";
   responseHeaders.forEach((value, key) => {
-    if (key.startsWith(xMiddlewareKey)) {
-      const k = key.substring(xMiddlewareKey.length);
+    const normalizedKey = key.toLowerCase();
+    if (normalizedKey.startsWith(xMiddlewareKey)) {
+      const k = normalizedKey.substring(xMiddlewareKey.length);
       reqHeaders[k] = value;
     } else {
-      if (filteredHeaders.includes(key.toLowerCase()))
+      if (filteredHeaders.includes(normalizedKey))
         return;
-      if (key.toLowerCase() === "set-cookie") {
-        resHeaders[key] = resHeaders[key] ? [...resHeaders[key], value] : [value];
-      } else if (REDIRECTS.has(statusCode) && key.toLowerCase() === "location") {
-        resHeaders[key] = normalizeLocationHeader(value, internalEvent.url);
+      if (normalizedKey === "set-cookie")
+        return;
+      if (REDIRECTS.has(statusCode) && normalizedKey === "location") {
+        resHeaders[normalizedKey] = normalizeLocationHeader(value, internalEvent.url);
       } else {
-        resHeaders[key] = value;
+        resHeaders[normalizedKey] = value;
       }
     }
   });
+  const setCookies = responseHeaders.getSetCookie().flatMap((maybeCompoundCookie) => parseSetCookieHeader(maybeCompoundCookie));
+  if (setCookies.length > 0) {
+    resHeaders["set-cookie"] = setCookies;
+  }
+  const overrideHeaders = responseHeaders.get("x-middleware-override-headers");
+  const overriddenHeaders = overrideHeaders === null ? void 0 : new Set(overrideHeaders.split(",").map((key) => key.trim().toLowerCase()));
+  const newHeaders = Object.fromEntries([...Object.entries(internalEvent.headers), ...Object.entries(reqHeaders)].map(([key, value]) => [key.toLowerCase(), value]).filter(([key]) => !overriddenHeaders || overriddenHeaders.has(key)));
   const rewriteUrl = responseHeaders.get("x-middleware-rewrite");
   let isExternalRewrite = false;
   let middlewareQuery = internalEvent.query;
@@ -2522,7 +2804,7 @@ async function handleMiddleware(internalEvent, initialSearch, middlewareLoader =
     url: newUrl,
     rawPath: new URL(newUrl).pathname,
     type: internalEvent.type,
-    headers: { ...internalEvent.headers, ...reqHeaders },
+    headers: newHeaders,
     body: internalEvent.body,
     method: internalEvent.method,
     query: middlewareQuery,
@@ -2621,7 +2903,7 @@ async function routingHandler(event, { assetResolver }) {
     let isExternalRewrite = middlewareEventOrResult.isExternalRewrite ?? false;
     eventOrResult = middlewareEventOrResult;
     if (!isExternalRewrite) {
-      const beforeRewrite = handleRewrites(eventOrResult, RoutesManifest.rewrites.beforeFiles);
+      const beforeRewrite = handleBeforeFilesRewrites(eventOrResult, RoutesManifest.rewrites.beforeFiles);
       eventOrResult = beforeRewrite.internalEvent;
       isExternalRewrite = beforeRewrite.isExternalRewrite;
       if (!isExternalRewrite) {
@@ -2654,6 +2936,10 @@ async function routingHandler(event, { assetResolver }) {
     }
     const isNextImageRoute = eventOrResult.rawPath.startsWith("/_next/image");
     const isRouteFoundBeforeAllRewrites = isStaticRoute || isDynamicRoute || isExternalRewrite;
+    const resolvedRoutes = [
+      ...staticRouteMatcher(eventOrResult.rawPath),
+      ...dynamicRouteMatcher(eventOrResult.rawPath)
+    ];
     if (!(isRouteFoundBeforeAllRewrites || isNextImageRoute || // We need to check again once all rewrites have been applied
     staticRouteMatcher(eventOrResult.rawPath).length > 0 || dynamicRouteMatcher(eventOrResult.rawPath).length > 0)) {
       eventOrResult = {
@@ -2666,19 +2952,15 @@ async function routingHandler(event, { assetResolver }) {
         }
       };
     }
-    if (globalThis.openNextConfig.dangerous?.enableCacheInterception && !isInternalResult(eventOrResult)) {
+    if (globalThis.openNextConfig.dangerous?.enableCacheInterception && !isExternalRewrite && !isInternalResult(eventOrResult)) {
       debug("Cache interception enabled");
-      eventOrResult = await cacheInterceptor(eventOrResult);
+      eventOrResult = await cacheInterceptor(eventOrResult, resolvedRoutes);
       if (isInternalResult(eventOrResult)) {
         applyMiddlewareHeaders(eventOrResult, headers);
         return eventOrResult;
       }
     }
     applyMiddlewareHeaders(eventOrResult, headers);
-    const resolvedRoutes = [
-      ...foundStaticRoute,
-      ...foundDynamicRoute
-    ];
     debug("resolvedRoutes", resolvedRoutes);
     return {
       internalEvent: eventOrResult,

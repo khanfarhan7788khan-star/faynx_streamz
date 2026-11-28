@@ -1,181 +1,133 @@
-# ⚡ FAYNX STREAMX
+# FAYNX STREAMX
 
-Premium 3D streaming platform — Next.js 14 · Firebase Auth · TMDB · 5 Embed Servers
+Movie and TV discovery, search, details, and playback built with Next.js 15, TMDB, and Firebase Authentication. The app runs on Cloudflare Workers through OpenNext.
 
----
+## Local development
 
-## 🚀 Quick Start
+1. Install dependencies with `npm install`.
+2. Copy `.env.local.example` to `.env.local` and fill in the public Firebase web configuration and TMDB API key.
+3. Run `npm run dev` and open `http://localhost:3000`.
 
-**Double-click `INSTALL.bat`** — sets up everything automatically.
+## Firebase Authentication setup
 
-Or manually in PowerShell:
+In the Firebase console for the web app, enable Email/Password, Google, GitHub, and Phone providers as needed. Add the local and production hostnames to Authentication's authorized domains. For GitHub, configure the OAuth app callback URL shown in the Firebase provider settings.
+
+Set these public Firebase configuration variables in the build environment before running the production build if you do not want to use the existing project defaults. Next.js inlines `NEXT_PUBLIC_*` values into the client bundle at build time:
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` (optional)
+
+These values identify the Firebase web app and are safe for browser use. Do not put service-account credentials or other server secrets in `NEXT_PUBLIC_*` variables. Firebase Auth provider configuration, OAuth callback settings, and authorized domains must also be configured in Firebase and the relevant OAuth provider consoles.
+
+The app also needs `NEXT_PUBLIC_TMDB_API_KEY` for TMDB metadata and images.
+
+## Routes
+
+- `/` — Home and trending titles
+- `/movies` and `/tv` — Browse and filter
+- `/movie/[id]` and `/tv/[id]` — Details
+- `/watch/movie/[id]` and `/watch/tv/[id]/[season]/[episode]` — Playback
+- `/search` — Search
+- `/login` and `/signup` — Firebase Authentication
+- `/profile` — Display name and account basics
+
+## Cloudflare Workers
+
+Build and preview locally with:
+
+```sh
+npx opennextjs-cloudflare build
+npx opennextjs-cloudflare preview
+```
+
+Deploy only when intended with:
+
+```sh
+npx opennextjs-cloudflare deploy
+```
+
+`wrangler.jsonc` configures Worker `faynx-streamz-new`, Node.js compatibility, `.open-next/assets`, and exactly one D1 binding: `DB` to `faynx-entitlements`, ID `f0588d53-2502-4202-9755-ee0597c88aaf`, migrations directory `migrations`. No placeholder database ID needs replacement. Provide the public Firebase and TMDB variables to the Cloudflare build environment so they are included in the generated client bundle.
+
+## Admin dashboard, codes, and ads-free access
+
+The admin API verifies Firebase ID tokens using the Firebase Secure Token Service JWK set and the Web Crypto API. It checks the RS256 signature, `kid`, issuer, audience, subject, issue time, expiry, and authentication time. Administrator access requires the signed Firebase custom claim `{ "admin": true }`. The public `NEXT_PUBLIC_ADMIN_EMAILS` value is not used and must not be used to authorize administrators. After Firebase sign-in, `/api/session` places the verified ID token in a short-lived `Secure`, `HttpOnly`, `SameSite=Lax` cookie so the server-rendered `/admin` page can check the claim before returning dashboard content. Administrative APIs separately require a bearer token and the claim. These routes use OpenNext's supported Node.js runtime with Worker APIs; this adapter does not support Next's `runtime = "edge"` setting.
+
+### Provision the first administrator
+
+Use `scripts/set-admin-claim.mjs` from a trusted local workstation. It defaults to dry-run and never runs automatically. The service-account private key shared in chat is compromised: do not use it. Revoke that exact key as described below. The script reads credentials from `FIREBASE_SERVICE_ACCOUNT_PATH` or `GOOGLE_APPLICATION_CREDENTIALS`; `.gitignore` excludes common Firebase service-account JSON names. Install Firebase Admin locally when ready with `npm install --no-save firebase-admin`.
+
+Find your own account in Firebase Console > Authentication > Users, open its user record, and copy the UID. Confirm it belongs to you; do not infer it from email or project ownership. Set the environment variable to a protected, uncompromised credential file for `streamx-faynx-tech`, then run a dry-run and inspect the UID/project before confirming:
+
 ```powershell
-cd StreamVault
-npm install
-copy .env.local.example .env.local
-notepad .env.local          # paste your TMDB key
-npm run dev                 # open http://localhost:3000
+$env:FIREBASE_SERVICE_ACCOUNT_PATH = 'C:\secure\streamx-faynx-tech-admin.json'
+node scripts/set-admin-claim.mjs YOUR_CONFIRMED_FIREBASE_UID
+node scripts/set-admin-claim.mjs YOUR_CONFIRMED_FIREBASE_UID --confirm
 ```
 
----
+The helper verifies the credential project, retrieves the user by UID, preserves other custom claims, and modifies only `admin`. To revoke admin, run with `--revoke` first as a dry-run, then use `--revoke --confirm`. Refresh the Firebase ID token or sign out and back in. Existing tokens may retain the old claim until expiry.
 
-## 🔑 Get Free TMDB Key (2 min)
+### Revoke the exposed service-account key
 
-1. Go to **https://www.themoviedb.org/settings/api**
-2. Sign up free → Create API key (v3 auth)
-3. Paste into `.env.local` as `NEXT_PUBLIC_TMDB_API_KEY`
-4. Restart server: `npm run dev`
+In Google Cloud Console, open IAM & Admin > Service Accounts, select the service account identified by the exposed JSON's `client_email`, open Keys, and delete only the key whose ID matches that file's `private_key_id`. Do not delete unrelated keys. The file is compromised and must not be used. If no safe credential with the needed Firebase Authentication permissions exists, create/use a replacement only after revoking the exposed key and store it outside the repository with restrictive local permissions. This repository cannot revoke a Google Cloud key.
 
-> Firebase is **already pre-configured** — no changes needed.
+### D1 setup and deployment
 
----
+The Worker uses the existing D1 binding `DB` for `faynx-entitlements` (ID `f0588d53-2502-4202-9755-ee0597c88aaf`). From the repository root, inspect remote migration state first and apply only any pending migration:
 
-## 🔐 Enable Firebase Auth (one-time)
-
-**https://console.firebase.google.com** → project `streamx-faynx-tech`:
-
-1. **Authentication → Sign-in method**
-2. Enable: **Email/Password** ✅
-3. Enable: **Google** ✅
-4. Enable: **GitHub** ✅
-5. Enable: **Phone** ✅ and add your deployed domain under **Authentication → Settings → Authorized domains**
-   - Create OAuth App at github.com/settings/developers
-   - Callback URL: `https://faynx-streamx.firebaseapp.com/__/auth/handler`
-
-## 💳 Premium payments
-
-The site now uses manual payment verification and one-time Premium Codes. The only plans are Weekly (₹49 / 7 days), Monthly (₹99 / 30 days), and Yearly (₹299 / 365 days). Configure UPI ID, QR, instructions, currencies, prices, and durations from the admin Premium / Payments screen.
-
-Premium activation is performed only by the authenticated redemption API after an authorized admin verifies the payment and generates a code. Configure these server-only Vercel variables:
-
-- `FIREBASE_SERVICE_ACCOUNT_KEY` for protected payment/admin writes
-- `NEXT_PUBLIC_ADMIN_EMAILS` for the server-side admin allowlist
-
-The public settings endpoint detects India from the deployment country or browser locale and returns INR. Other supported currencies use the configured admin prices, with USD as fallback.
-
----
-
-## 🔧 Fix ECONNRESET Error
-
-If you see `fetch failed / ECONNRESET` in the console:
-
-```
-NEXT_PUBLIC_TMDB_API_KEY=your_tmdb_api_key_here   ← this is wrong
-NEXT_PUBLIC_TMDB_API_KEY=abc123xyz456              ← this is right
+```sh
+npx wrangler d1 migrations list faynx-entitlements --remote
+# Apply remotely only if the list shows a pending migration:
+npx wrangler d1 migrations apply faynx-entitlements --remote
+npx wrangler d1 migrations apply faynx-entitlements --local
+npm run typecheck
+npm test
+npm run build
+npm run deploy
 ```
 
-Test your key: `https://api.themoviedb.org/3/movie/popular?api_key=YOUR_KEY`
-- ✅ JSON with movies → key works
-- ❌ `{"status_code":7}` → wrong key
+Migrations `0001_entitlements.sql` and `0002_allow_repeat_redemptions.sql` create `redeem_codes`, `redemptions`, `user_entitlements`, `admin_audit_logs`, and `rate_limits`. No Firestore collection or Firebase Admin server credential is required at runtime. `NEXT_PUBLIC_FIREBASE_PROJECT_ID` must match the Firebase project configured in the browser and defaults to `streamx-faynx-tech`; the verifier uses this public project identifier only to validate token issuer and audience. Keep the D1 binding and migrations applied in each production environment. The Cloudflare account needs permission to inspect/apply migrations.
 
----
+The D1 batch used for redemption atomically claims a code with a one-request nonce, extends the UID entitlement, writes redemption history, and records the audit event. Default code capacity is one; durations accept minutes, hours, or days and are capped at ten years. Rate-limit counters are stored in D1. Codes are SHA-256 hashed at rest; the plaintext appears only in the generate response and the admin browser's one-time result panel. Export contains code metadata and hashes are never exposed.
 
-## 📋 All Pages
+### Admin workflows and limits
 
-| Page | Route |
-|---|---|
-| Home | `/` |
-| Browse Movies | `/movies?filter=popular\|top_rated\|now_playing\|upcoming\|trending` |
-| Browse TV | `/tv?filter=popular\|top_rated\|on_air\|trending` |
-| Movie Detail | `/movie/[id]` |
-| TV Show + Seasons | `/tv/[id]` |
-| Movie Player | `/watch/movie/[id]` |
-| TV Episode Player | `/watch/tv/[id]/[season]/[episode]` |
-| Search | `/search?q=...` |
-| Sign In | `/login` |
-| Create Account | `/signup` |
-| My Watchlist | `/watchlist` |
-| My Profile | `/profile` |
+- `/admin` and `/api/admin` support D1-backed overview, users with entitlement records, code generation/list/export/revoke, entitlement grant/expiry adjustment/revoke, redemption history, and audit logs. API data requests require a signed Firebase token and an admin custom claim; write operations are validated and audited.
+- `/redeem` requires Firebase sign-in. The redemption API returns clear invalid, window-closed, exhausted, or revoked errors. A code with capacity greater than one may be used more than once, including by the same UID.
+- The users view can search only UIDs already present in `user_entitlements`. A total Firebase registered-user count and email lookup are not available because this Worker does not use Firebase Admin's user directory API. Traffic and ad-network statistics are not connected and are not represented as real analytics.
+- Admin API rows are capped at the latest 100 records per view; the UI paginates that returned set locally. Code export is likewise capped at the latest 100 rows.
 
----
+### Advertising behavior
 
-## 🎮 Player Servers
+The directly rendered AdSense banner units and the site's informational `AdOverlay` in `src/components/AdBanner.tsx` are suppressed for active entitlements. The global ad scripts previously inserted in `src/app/layout.tsx` and `src/context/AuthContext.tsx` are initialized only after the signed-in user's entitlement check says they do not have active access. If access becomes active after those scripts have already run, the page reloads once to initialize cleanly with the entitlement applied. Third-party providers can inject or retain their own creatives, and this code cannot undo a placement already served by a provider. Verify the provider account terms and test each provider's behavior; the site does not claim control over ads served outside its direct placements or over provider-side behavior.
 
-| Button | Server | Notes |
-|---|---|---|
-| S1 | VidSrc.to | Best quality — default |
-| S2 | VidSrc.me | Good backup |
-| S3 | 2Embed | Fast CDN |
-| S4 | MultiEmbed | Extra backup |
-| S5 | NXSha | Original source |
+### External playback providers
 
-Switch servers anytime with the **Switch Server** button.
+`src/lib/playback.ts` enables Nxsha for movie content after the site owner confirmed catalog-wide permission. Movie URLs use the documented `/embed/movie/{tmdbId}?color=netflix` pattern and are built from validated numeric TMDB IDs; arbitrary iframe URLs are not accepted. The [Nxsha embed page](https://web.nxsha.space/embed) documents optional `lang` and `sub` parameters with ISO 639-1 codes; they are omitted by default. TV series and anime series remain on the fallback because the available Nxsha documentation does not provide a verifiable TV iframe URL and season/episode mapping. Anime films use the movie route. The iframe error handler detects browser-level load failures; cross-origin player errors or missing sources may only be visible inside the provider frame. A constructed URL does not guarantee availability or successful playback.
 
----
+#### Safe local movie playback check
 
-## 🗂 Project Structure
+The checked-in configuration has `allowAllMovies: true` based on the site owner's catalog-wide authorization confirmation. Do not reuse this setting for a provider or catalog for which that authorization does not apply. The allowlist remains empty; all valid movie TMDB IDs use the movie URL format.
 
-```
-StreamVault/
-├── INSTALL.bat              ← Double-click to setup
-├── .env.local.example       ← Copy to .env.local
-├── package.json
-├── src/
-│   ├── app/
-│   │   ├── page.tsx             Home
-│   │   ├── layout.tsx           Root layout + footer
-│   │   ├── loading.tsx          Spinner
-│   │   ├── error.tsx            Error boundary (shows TMDB key fix)
-│   │   ├── not-found.tsx        404
-│   │   ├── login/               Sign in
-│   │   ├── signup/              Create account
-│   │   ├── profile/             User profile
-│   │   ├── watchlist/           My watchlist
-│   │   ├── movie/[id]/          Movie details
-│   │   ├── tv/[id]/             TV show + seasons/episodes
-│   │   ├── movies/              Browse movies
-│   │   ├── tv/                  Browse TV
-│   │   ├── search/              Search
-│   │   ├── watch/movie/[id]/    5-server movie player
-│   │   ├── watch/tv/.../        5-server TV player + nav
-│   │   └── api/tv/.../          Season episodes API
-│   ├── components/
-│   │   ├── Navbar.tsx           Glassmorphism nav + auth
-│   │   ├── HeroBanner.tsx       3D auto-rotating hero
-│   │   ├── MediaRow.tsx         Horizontal glow rows
-│   │   ├── MediaCard.tsx        3D poster cards
-│   │   ├── EmbedPlayer.tsx      5-server player switcher
-│   │   ├── TVEpisodeNav.tsx     Season/episode navigation
-│   │   ├── SeasonAccordion.tsx  Expandable episode lists
-│   │   ├── WatchlistButton.tsx  Auth-aware bookmark
-│   │   ├── BrowsePage.tsx       Grid browse + pagination
-│   │   ├── GenreBrowse.tsx      Genre grid with emojis
-│   │   ├── SearchClient.tsx     Search + history
-│   │   └── AuthPage.tsx         Login/signup + OAuth
-│   ├── context/
-│   │   └── AuthContext.tsx      Global auth + Firestore watchlist
-│   ├── lib/
-│   │   ├── firebase.ts          Firebase init + auth helpers
-│   │   └── tmdb.ts              TMDB API client
-│   ├── hooks/
-│   │   └── useSearchHistory.ts  localStorage search history
-│   └── types/
-│       └── index.ts             TypeScript types
-└── public/
-    └── ph*.png                  Placeholder images
+For a local movie check, use any valid movie TMDB ID. The provider constructs the URL from that ID:
+
+```ts
+nxsha: {
+  enabled: true,
+  allowAllMovies: true,
+  authorizedMovieIds: [],
+  authorizedTvIds: [],
+},
 ```
 
----
+Start the app with `npm run dev`, open `http://localhost:3000/movie/<TMDB_MOVIE_ID>`, and select **Watch Now**. The details page should open `/watch/movie/<TMDB_MOVIE_ID>`. The iframe URL should be `https://nxsha.space/embed/movie/<TMDB_MOVIE_ID>?color=netflix` (plus only explicitly configured `lang`/`sub` parameters). The frame uses a descriptive title, a 16:9 layout, and fullscreen/autoplay/picture-in-picture/encrypted-media permissions.
 
-## 🌐 Deploy to Vercel
+An iframe appearing or loading, and passing code tests, do not establish that the title is playable. Confirm playback only if a title visibly starts in the browser. A blocked frame, provider error, or unavailable source should be reported as unavailable; cross-origin provider errors may not trigger the browser's iframe `onError` handler. Do not inspect, copy, or share cookies, Firebase tokens, or environment variables as part of this check. TV series remain on the fallback.
 
-```bash
-npx vercel
-```
-Add env vars in Vercel Dashboard → Project → Settings → Environment Variables.
+### Local development and verification
 
----
-
-## 🛠 Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Next.js 14 | App Router, Server Components, API routes |
-| TypeScript | Type safety |
-| Tailwind CSS | Utility styling |
-| Orbitron font | Display/headings |
-| Inter font | Body text |
-| Firebase 10 | Auth (Email, Google, GitHub) + Firestore |
-| TMDB API | Movie/TV metadata, images, search |
-| 5 Embed Sources | VidSrc, 2Embed, MultiEmbed, NXSha |
-| lucide-react | Icons |
+`next.config.mjs` initializes the OpenNext Cloudflare dev proxy for `next dev`; use the local D1 migration command before testing APIs. D1 is not available to the dashboard until the binding is configured and migrations are applied. If the binding is absent, protected APIs respond with `503` rather than showing mock data. Tests exercise Firebase signature and claims validation, admin claim authorization, concurrent D1 redemption claims, expiry, revocation, and entitlement checks.

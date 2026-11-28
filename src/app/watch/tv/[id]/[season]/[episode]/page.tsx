@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { tmdb, posterUrl } from "@/lib/tmdb";
+import { tmdb } from "@/lib/tmdb";
 import EmbedPlayer from "@/components/EmbedPlayer";
 import TVEpisodeNav from "@/components/TVEpisodeNav";
 import WatchSidebar from "@/components/WatchSidebar";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Star, Calendar } from "lucide-react";
+import { ArrowLeft, Star, Calendar, Users } from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -42,13 +42,14 @@ export default async function WatchTV({
   }));
   return (
     <div className="min-h-screen pt-16" style={{ background:"#080808" }}>
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-5">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 sm:py-5">
         <Link href={`/tv/${id}`}
-          className="inline-flex items-center gap-2 text-gray-500 hover:text-red-400 transition-colors mb-4 text-sm">
-          <ArrowLeft size={14}/>{show.name}
+          className="inline-flex max-w-full items-center gap-2 text-gray-500 hover:text-red-400 transition-colors mb-3 sm:mb-4 text-sm">
+          <ArrowLeft size={14} className="flex-shrink-0"/><span className="truncate">{show.name}</span>
         </Link>
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
           <div>
+            <div className="mb-3 flex justify-end"><Link className="btn-ghost !px-3 !py-2 text-xs" href={`/watch-party?mediaType=tv&tmdbId=${id}&season=${season}&episode=${episode}&title=${encodeURIComponent(`${show.name} S${season}E${episode}`)}`}><Users size={14} /> Create Watch Party</Link></div>
             <EmbedPlayer tmdbId={id} mediaType="tv" season={season} episode={episode}
               title={`${show.name} S${season}E${episode}`}
               posterPath={show.poster_path} backdropPath={show.backdrop_path} episodeName={ep?.name}/>
@@ -68,7 +69,7 @@ export default async function WatchTV({
                     {ep?.vote_average&&ep.vote_average>0&&<div className="star-rating"><Star size={10} fill="currentColor" className="text-yellow-400"/>{ep.vote_average.toFixed(1)}</div>}
                     {ep?.air_date&&<span className="badge badge-blue"><Calendar size={10}/>{ep.air_date.split("-")[0]}</span>}
                   </div>
-                  <h1 className="font-['Orbitron'] text-lg font-bold tracking-wide mb-1"
+                  <h1 className="font-['Orbitron'] text-lg font-bold tracking-wide mb-1 break-words"
                     style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
                     {show.name} — {ep?.name||`Episode ${episode}`}
                   </h1>

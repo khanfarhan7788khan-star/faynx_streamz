@@ -168,7 +168,7 @@ async function handleImageRequest(requestURL, requestHeaders, env) {
       format: GIF
     });
     const outputImageStream = imageTransformationResult.image();
-    const response2 = createImageResponse(outputImageStream, GIF, {
+    const response2 = createImageResponse(outputImageStream, imageTransformationResult.contentType(), {
       immutable
     });
     return response2;
@@ -191,7 +191,7 @@ async function handleImageRequest(requestURL, requestHeaders, env) {
       format: outputFormat
     });
     const outputImageStream = imageTransformationResult.image();
-    const response2 = createImageResponse(outputImageStream, outputFormat, {
+    const response2 = createImageResponse(outputImageStream, imageTransformationResult.contentType(), {
       immutable
     });
     return response2;

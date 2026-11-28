@@ -5,7 +5,11 @@ import EmbedPlayer from "@/components/EmbedPlayer";
 import WatchSidebar from "@/components/WatchSidebar";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
+import { ArrowLeft, Star, Clock, Users } from "lucide-react";
+
+function isValidMovieId(id: number): boolean {
+  return Number.isSafeInteger(id) && id > 0;
+}
 
 export async function generateMetadata({
   params,
@@ -14,7 +18,9 @@ export async function generateMetadata({
 }) {
   try {
     const { id } = await params;
-    const m = await tmdb.movies.details(Number(id));
+    const movieId = Number(id);
+    if (!isValidMovieId(movieId)) return { title: "Watch" };
+    const m = await tmdb.movies.details(movieId);
     return { title: `Watch ${m.title}` };
   } catch {
     return { title: "Watch" };
@@ -28,7 +34,7 @@ export default async function WatchMovie({
 }) {
   const { id: idParam } = await params;
   const id = Number(idParam);
-  if (isNaN(id)) notFound();
+  if (!isValidMovieId(id)) notFound();
   const [movie, recs] = await Promise.all([
     tmdb.movies.details(id),
     tmdb.movies.recommendations(id).catch(() => null),
@@ -43,13 +49,14 @@ export default async function WatchMovie({
   }));
   return (
     <div className="min-h-screen pt-16" style={{ background:"#080808" }}>
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-5">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 sm:py-5">
         <Link href={`/movie/${id}`}
-          className="inline-flex items-center gap-2 text-gray-500 hover:text-red-400 transition-colors mb-4 text-sm">
-          <ArrowLeft size={14}/>Back to {movie.title}
+          className="inline-flex max-w-full items-center gap-2 text-gray-500 hover:text-red-400 transition-colors mb-3 sm:mb-4 text-sm">
+          <ArrowLeft size={14} className="flex-shrink-0"/><span className="truncate">Back to {movie.title}</span>
         </Link>
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
           <div>
+            <div className="mb-3 flex justify-end"><Link className="btn-ghost !px-3 !py-2 text-xs" href={`/watch-party?mediaType=movie&tmdbId=${id}&title=${encodeURIComponent(movie.title)}`}><Users size={14} /> Create Watch Party</Link></div>
             <EmbedPlayer tmdbId={id} mediaType="movie" title={movie.title}
               posterPath={movie.poster_path} backdropPath={movie.backdrop_path}/>
 
@@ -61,7 +68,7 @@ export default async function WatchMovie({
                   <Image src={posterUrl(movie.poster_path,"w185")} alt={movie.title} width={56} height={80} className="object-cover w-full h-full" unoptimized/>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h1 className="font-['Orbitron'] text-xl font-bold tracking-wide mb-2"
+                  <h1 className="font-['Orbitron'] text-xl font-bold tracking-wide mb-2 break-words"
                     style={{ background:"linear-gradient(135deg,#ff4444,#e50914)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>
                     {movie.title}
                   </h1>

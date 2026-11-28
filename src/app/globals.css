@@ -25,7 +25,6 @@ body {
   color: #fff;
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 button, a, input, select, textarea { min-width: 0; }
@@ -48,6 +47,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   animation: shimmer 1.8s infinite;
 }
 @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+@keyframes faynx-promo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes faynx-promo-scale { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
 /* ── Hero gradient ── */
 .hero-grad {
@@ -204,12 +206,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 640px) {
   .telegram-float {
     right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(88px + env(safe-area-inset-bottom));
     min-width: 98px;
     height: 36px;
     gap: 5px;
     padding: 0 10px;
   }
+}
+
+/* Keep media and embeds within their grid or flex track. */
+img, video, iframe { max-width: 100%; }
+
+@media (max-width: 380px) {
+  .telegram-float span { display: none; }
+  .telegram-float { min-width: 40px; width: 40px; padding: 0; }
 }
 
 /* ── Auth bg ── */

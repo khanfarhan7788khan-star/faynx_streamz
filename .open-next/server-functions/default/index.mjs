@@ -1,4 +1,4 @@
-globalThis.monorepoPackagePath = "";globalThis.openNextDebug = false;globalThis.openNextVersion = "4.1.2";globalThis.nextVersion = "15.5.24";
+globalThis.monorepoPackagePath = "";globalThis.openNextDebug = false;globalThis.openNextVersion = "4.1.11";globalThis.nextVersion = "15.5.28";
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -11,11 +11,20 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   if (typeof require !== "undefined") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
 };
 var __commonJS = (cb, mod3) => function __require2() {
-  return mod3 || (0, cb[__getOwnPropNames(cb)[0]])((mod3 = { exports: {} }).exports, mod3), mod3.exports;
+  try {
+    return mod3 || (0, cb[__getOwnPropNames(cb)[0]])((mod3 = { exports: {} }).exports, mod3), mod3.exports;
+  } catch (e) {
+    throw mod3 = 0, e;
+  }
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -230,18 +239,18 @@ var init_config = __esm({
     NEXT_DIR = path.join(__dirname, ".next");
     OPEN_NEXT_DIR = path.join(__dirname, ".open-next");
     debug({ NEXT_DIR, OPEN_NEXT_DIR });
-    NextConfig = { "env": {}, "webpack": null, "eslint": { "ignoreDuringBuilds": false }, "typescript": { "ignoreBuildErrors": false, "tsconfigPath": "tsconfig.json" }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.mjs", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [16, 32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 60, "formats": ["image/webp"], "maximumResponseBody": 5e7, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "remotePatterns": [{ "protocol": "https", "hostname": "image.tmdb.org" }, { "protocol": "https", "hostname": "lh3.googleusercontent.com" }, { "protocol": "https", "hostname": "avatars.githubusercontent.com" }], "unoptimized": true }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "amp": { "canonicalBase": "" }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "serverRuntimeConfig": {}, "publicRuntimeConfig": {}, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": {}, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "D:\\Faynx Streamx", "experimental": { "useSkewCookie": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 4294967294 } }, "cacheHandlers": {}, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "prerenderEarlyExit": true, "serverMinification": true, "serverSourceMaps": false, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "clientSegmentCache": false, "clientParamParsing": false, "dynamicOnHover": false, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "middlewarePrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 15, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "viewTransition": false, "routerBFCache": false, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": false, "staleTimes": { "dynamic": 0, "static": 300 }, "serverComponentsHmrCache": true, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "cacheComponents": false, "inlineCss": false, "useCache": false, "globalNotFound": false, "devtoolSegmentExplorer": true, "browserDebugInfoInTerminal": false, "optimizeRouterScrolling": false, "middlewareClientMaxBodySize": 10485760, "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.mjs", "turbopack": { "root": "D:\\Faynx Streamx" }, "_originalRedirects": [{ "source": "/premium", "destination": "/", "permanent": false }, { "source": "/premium/success", "destination": "/", "permanent": false }] };
-    BuildId = "build-1788371983328";
+    NextConfig = { "env": {}, "webpack": null, "eslint": { "ignoreDuringBuilds": false }, "typescript": { "ignoreBuildErrors": false, "tsconfigPath": "tsconfig.json" }, "typedRoutes": false, "distDir": ".next", "cleanDistDir": true, "assetPrefix": "", "cacheMaxMemorySize": 52428800, "configOrigin": "next.config.mjs", "useFileSystemPublicRoutes": true, "generateEtags": true, "pageExtensions": ["tsx", "ts", "jsx", "js"], "poweredByHeader": true, "compress": true, "images": { "deviceSizes": [640, 750, 828, 1080, 1200, 1920, 2048, 3840], "imageSizes": [16, 32, 48, 64, 96, 128, 256, 384], "path": "/_next/image", "loader": "default", "loaderFile": "", "domains": [], "disableStaticImages": false, "minimumCacheTTL": 60, "formats": ["image/webp"], "maximumResponseBody": 5e7, "dangerouslyAllowSVG": false, "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;", "contentDispositionType": "attachment", "remotePatterns": [{ "protocol": "https", "hostname": "image.tmdb.org" }, { "protocol": "https", "hostname": "lh3.googleusercontent.com" }, { "protocol": "https", "hostname": "avatars.githubusercontent.com" }], "unoptimized": true }, "devIndicators": { "position": "bottom-left" }, "onDemandEntries": { "maxInactiveAge": 6e4, "pagesBufferLength": 5 }, "amp": { "canonicalBase": "" }, "basePath": "", "sassOptions": {}, "trailingSlash": false, "i18n": null, "productionBrowserSourceMaps": false, "excludeDefaultMomentLocales": true, "serverRuntimeConfig": {}, "publicRuntimeConfig": {}, "reactProductionProfiling": false, "reactStrictMode": null, "reactMaxHeadersLength": 6e3, "httpAgentOptions": { "keepAlive": true }, "logging": {}, "compiler": {}, "expireTime": 31536e3, "staticPageGenerationTimeout": 60, "output": "standalone", "modularizeImports": { "@mui/icons-material": { "transform": "@mui/icons-material/{{member}}" }, "lodash": { "transform": "lodash/{{member}}" } }, "outputFileTracingRoot": "D:\\Faynx Streamx", "experimental": { "useSkewCookie": false, "cacheLife": { "default": { "stale": 300, "revalidate": 900, "expire": 4294967294 }, "seconds": { "stale": 30, "revalidate": 1, "expire": 60 }, "minutes": { "stale": 300, "revalidate": 60, "expire": 3600 }, "hours": { "stale": 300, "revalidate": 3600, "expire": 86400 }, "days": { "stale": 300, "revalidate": 86400, "expire": 604800 }, "weeks": { "stale": 300, "revalidate": 604800, "expire": 2592e3 }, "max": { "stale": 300, "revalidate": 2592e3, "expire": 4294967294 } }, "cacheHandlers": {}, "cssChunking": true, "multiZoneDraftMode": false, "appNavFailHandling": false, "prerenderEarlyExit": true, "serverMinification": true, "serverSourceMaps": false, "linkNoTouchStart": false, "caseSensitiveRoutes": false, "clientSegmentCache": false, "clientParamParsing": false, "dynamicOnHover": false, "preloadEntriesOnStart": true, "clientRouterFilter": true, "clientRouterFilterRedirects": false, "fetchCacheKeyPrefix": "", "middlewarePrefetch": "flexible", "optimisticClientCache": true, "manualClientBasePath": false, "cpus": 15, "memoryBasedWorkersCount": false, "imgOptConcurrency": null, "imgOptTimeoutInSeconds": 7, "imgOptMaxInputPixels": 268402689, "imgOptSequentialRead": null, "isrFlushToDisk": true, "workerThreads": false, "optimizeCss": false, "nextScriptWorkers": false, "scrollRestoration": false, "externalDir": false, "disableOptimizedLoading": false, "gzipSize": true, "craCompat": false, "esmExternals": true, "fullySpecified": false, "swcTraceProfiling": false, "forceSwcTransforms": false, "largePageDataBytes": 128e3, "typedEnv": false, "parallelServerCompiles": false, "parallelServerBuildTraces": false, "ppr": false, "authInterrupts": false, "webpackMemoryOptimizations": false, "optimizeServerReact": true, "viewTransition": false, "routerBFCache": false, "removeUncaughtErrorAndRejectionListeners": false, "validateRSCRequestHeaders": false, "staleTimes": { "dynamic": 0, "static": 300 }, "serverComponentsHmrCache": true, "staticGenerationMaxConcurrency": 8, "staticGenerationMinPagesPerWorker": 25, "cacheComponents": false, "inlineCss": false, "useCache": false, "globalNotFound": false, "devtoolSegmentExplorer": true, "browserDebugInfoInTerminal": false, "optimizeRouterScrolling": false, "middlewareClientMaxBodySize": 10485760, "optimizePackageImports": ["lucide-react", "date-fns", "lodash-es", "ramda", "antd", "react-bootstrap", "ahooks", "@ant-design/icons", "@headlessui/react", "@headlessui-float/react", "@heroicons/react/20/solid", "@heroicons/react/24/solid", "@heroicons/react/24/outline", "@visx/visx", "@tremor/react", "rxjs", "@mui/material", "@mui/icons-material", "recharts", "react-use", "effect", "@effect/schema", "@effect/platform", "@effect/platform-node", "@effect/platform-browser", "@effect/platform-bun", "@effect/sql", "@effect/sql-mssql", "@effect/sql-mysql2", "@effect/sql-pg", "@effect/sql-sqlite-node", "@effect/sql-sqlite-bun", "@effect/sql-sqlite-wasm", "@effect/sql-sqlite-react-native", "@effect/rpc", "@effect/rpc-http", "@effect/typeclass", "@effect/experimental", "@effect/opentelemetry", "@material-ui/core", "@material-ui/icons", "@tabler/icons-react", "mui-core", "react-icons/ai", "react-icons/bi", "react-icons/bs", "react-icons/cg", "react-icons/ci", "react-icons/di", "react-icons/fa", "react-icons/fa6", "react-icons/fc", "react-icons/fi", "react-icons/gi", "react-icons/go", "react-icons/gr", "react-icons/hi", "react-icons/hi2", "react-icons/im", "react-icons/io", "react-icons/io5", "react-icons/lia", "react-icons/lib", "react-icons/lu", "react-icons/md", "react-icons/pi", "react-icons/ri", "react-icons/rx", "react-icons/si", "react-icons/sl", "react-icons/tb", "react-icons/tfi", "react-icons/ti", "react-icons/vsc", "react-icons/wi"], "trustHostHeader": false, "isExperimentalCompile": false }, "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight", "bundlePagesRouterDependencies": false, "configFileName": "next.config.mjs", "turbopack": { "root": "D:\\Faynx Streamx" } };
+    BuildId = "build-1793539328694";
     HtmlPages = ["/404"];
-    RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }, { "source": "/premium", "destination": "/", "statusCode": 307, "regex": "^(?!/_next)/premium(?:/)?$" }, { "source": "/premium/success", "destination": "/", "statusCode": 307, "regex": "^(?!/_next)/premium/success(?:/)?$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/dashboard", "regex": "^/dashboard(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard(?:/)?$" }, { "page": "/dashboard/analytics", "regex": "^/dashboard/analytics(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/analytics(?:/)?$" }, { "page": "/dashboard/premium", "regex": "^/dashboard/premium(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/premium(?:/)?$" }, { "page": "/dashboard/servers", "regex": "^/dashboard/servers(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/servers(?:/)?$" }, { "page": "/dashboard/users", "regex": "^/dashboard/users(?:/)?$", "routeKeys": {}, "namedRegex": "^/dashboard/users(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/movies", "regex": "^/movies(?:/)?$", "routeKeys": {}, "namedRegex": "^/movies(?:/)?$" }, { "page": "/premium", "regex": "^/premium(?:/)?$", "routeKeys": {}, "namedRegex": "^/premium(?:/)?$" }, { "page": "/premium/success", "regex": "^/premium/success(?:/)?$", "routeKeys": {}, "namedRegex": "^/premium/success(?:/)?$" }, { "page": "/profile", "regex": "^/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/profile(?:/)?$" }, { "page": "/search", "regex": "^/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/search(?:/)?$" }, { "page": "/signup", "regex": "^/signup(?:/)?$", "routeKeys": {}, "namedRegex": "^/signup(?:/)?$" }, { "page": "/tv", "regex": "^/tv(?:/)?$", "routeKeys": {}, "namedRegex": "^/tv(?:/)?$" }, { "page": "/watchlist", "regex": "^/watchlist(?:/)?$", "routeKeys": {}, "namedRegex": "^/watchlist(?:/)?$" }], "dynamic": [{ "page": "/api/admin/payments/[id]", "regex": "^/api/admin/payments/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/api/admin/payments/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/api/tv/[id]/season/[season]", "regex": "^/api/tv/([^/]+?)/season/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason" }, "namedRegex": "^/api/tv/(?<nxtPid>[^/]+?)/season/(?<nxtPseason>[^/]+?)(?:/)?$" }, { "page": "/movie/[id]", "regex": "^/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/tv/[id]", "regex": "^/tv/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/tv/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/movie/[id]", "regex": "^/watch/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/watch/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/tv/[id]/[season]/[episode]", "regex": "^/watch/tv/([^/]+?)/([^/]+?)/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason", "nxtPepisode": "nxtPepisode" }, "namedRegex": "^/watch/tv/(?<nxtPid>[^/]+?)/(?<nxtPseason>[^/]+?)/(?<nxtPepisode>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
-    ConfigHeaders = [{ "source": "/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }], "regex": "^(?:/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js))(?:/)?$" }, { "source": "/api/webhook/:path*", "headers": [{ "key": "Cache-Control", "value": "no-store" }], "regex": "^/api/webhook(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$" }];
-    PrerenderManifest = { "version": 4, "routes": { "/premium/success": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/premium/success", "dataRoute": "/premium/success.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/profile": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/profile", "dataRoute": "/profile.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/premium": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/premium", "dataRoute": "/premium.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/watchlist": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/watchlist", "dataRoute": "/watchlist.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/login": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/login", "dataRoute": "/login.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/signup": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/signup", "dataRoute": "/signup.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": 3600, "initialExpireSeconds": 31536e3, "srcRoute": "/", "dataRoute": "/index.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/analytics": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/analytics", "dataRoute": "/dashboard/analytics.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/premium": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/premium", "dataRoute": "/dashboard/premium.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard", "dataRoute": "/dashboard.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/servers": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/servers", "dataRoute": "/dashboard/servers.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/dashboard/users": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/dashboard/users", "dataRoute": "/dashboard/users.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "895738abf5cfbb7e76f73fdd718bd8ea", "previewModeSigningKey": "922d79149b76c40c16c1415feec5a58156c7e88e3023194d5ae25d9ad0c70b56", "previewModeEncryptionKey": "ba6fad5d0588ba51c692506a5ab5ba83e8d03b20ea6eca7f1841b0fbba77be68" } };
-    AppPathsManifestKeys = ["/_not-found", "/api/stripe/checkout/route", "/api/stripe/portal/route", "/api/tv/[id]/season/[season]/route", "/api/webhook/stripe/route", "/api/admin/payments/[id]/route", "/api/payments/settings/route", "/api/admin/payments/route", "/api/stripe/prices/route", "/api/admin/settings/route", "/api/payments/manual/route", "/api/redeem/route", "/movies", "/profile", "/premium", "/premium/success", "/tv", "/", "/watchlist", "/watch/tv/[id]/[season]/[episode]", "/login", "/search", "/movie/[id]", "/signup", "/watch/movie/[id]", "/tv/[id]", "/dashboard/analytics", "/dashboard", "/dashboard/users", "/dashboard/premium", "/dashboard/servers"];
+    RoutesManifest = { "basePath": "", "rewrites": { "beforeFiles": [], "afterFiles": [], "fallback": [] }, "redirects": [{ "source": "/:path+/", "destination": "/:path+", "internal": true, "statusCode": 308, "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$" }], "routes": { "static": [{ "page": "/", "regex": "^/(?:/)?$", "routeKeys": {}, "namedRegex": "^/(?:/)?$" }, { "page": "/_not-found", "regex": "^/_not\\-found(?:/)?$", "routeKeys": {}, "namedRegex": "^/_not\\-found(?:/)?$" }, { "page": "/admin", "regex": "^/admin(?:/)?$", "routeKeys": {}, "namedRegex": "^/admin(?:/)?$" }, { "page": "/faq", "regex": "^/faq(?:/)?$", "routeKeys": {}, "namedRegex": "^/faq(?:/)?$" }, { "page": "/login", "regex": "^/login(?:/)?$", "routeKeys": {}, "namedRegex": "^/login(?:/)?$" }, { "page": "/movies", "regex": "^/movies(?:/)?$", "routeKeys": {}, "namedRegex": "^/movies(?:/)?$" }, { "page": "/profile", "regex": "^/profile(?:/)?$", "routeKeys": {}, "namedRegex": "^/profile(?:/)?$" }, { "page": "/redeem", "regex": "^/redeem(?:/)?$", "routeKeys": {}, "namedRegex": "^/redeem(?:/)?$" }, { "page": "/search", "regex": "^/search(?:/)?$", "routeKeys": {}, "namedRegex": "^/search(?:/)?$" }, { "page": "/signup", "regex": "^/signup(?:/)?$", "routeKeys": {}, "namedRegex": "^/signup(?:/)?$" }, { "page": "/terms", "regex": "^/terms(?:/)?$", "routeKeys": {}, "namedRegex": "^/terms(?:/)?$" }, { "page": "/tv", "regex": "^/tv(?:/)?$", "routeKeys": {}, "namedRegex": "^/tv(?:/)?$" }, { "page": "/watch-party", "regex": "^/watch\\-party(?:/)?$", "routeKeys": {}, "namedRegex": "^/watch\\-party(?:/)?$" }], "dynamic": [{ "page": "/api/tv/[id]/season/[season]", "regex": "^/api/tv/([^/]+?)/season/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason" }, "namedRegex": "^/api/tv/(?<nxtPid>[^/]+?)/season/(?<nxtPseason>[^/]+?)(?:/)?$" }, { "page": "/api/watch-party/rooms/[code]", "regex": "^/api/watch\\-party/rooms/([^/]+?)(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/api/watch\\-party/rooms/(?<nxtPcode>[^/]+?)(?:/)?$" }, { "page": "/api/watch-party/rooms/[code]/messages", "regex": "^/api/watch\\-party/rooms/([^/]+?)/messages(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/api/watch\\-party/rooms/(?<nxtPcode>[^/]+?)/messages(?:/)?$" }, { "page": "/movie/[id]", "regex": "^/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/tv/[id]", "regex": "^/tv/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/tv/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/movie/[id]", "regex": "^/watch/movie/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid" }, "namedRegex": "^/watch/movie/(?<nxtPid>[^/]+?)(?:/)?$" }, { "page": "/watch/tv/[id]/[season]/[episode]", "regex": "^/watch/tv/([^/]+?)/([^/]+?)/([^/]+?)(?:/)?$", "routeKeys": { "nxtPid": "nxtPid", "nxtPseason": "nxtPseason", "nxtPepisode": "nxtPepisode" }, "namedRegex": "^/watch/tv/(?<nxtPid>[^/]+?)/(?<nxtPseason>[^/]+?)/(?<nxtPepisode>[^/]+?)(?:/)?$" }, { "page": "/watch-party/[code]", "regex": "^/watch\\-party/([^/]+?)(?:/)?$", "routeKeys": { "nxtPcode": "nxtPcode" }, "namedRegex": "^/watch\\-party/(?<nxtPcode>[^/]+?)(?:/)?$" }], "data": { "static": [], "dynamic": [] } }, "locales": [] };
+    ConfigHeaders = [{ "source": "/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }], "regex": "^(?:/(favicon.ico|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|android-chrome-192x192.png|android-chrome-512x512.png|site.webmanifest|sw.js))(?:/)?$" }];
+    PrerenderManifest = { "version": 4, "routes": { "/watch-party": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/watch-party", "dataRoute": "/watch-party.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/login": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/login", "dataRoute": "/login.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": 3600, "initialExpireSeconds": 31536e3, "srcRoute": "/", "dataRoute": "/index.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/terms": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/terms", "dataRoute": "/terms.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/faq": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/faq", "dataRoute": "/faq.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/profile": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/profile", "dataRoute": "/profile.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/signup": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/signup", "dataRoute": "/signup.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/_not-found": { "initialStatus": 404, "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/_not-found", "dataRoute": "/_not-found.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] }, "/redeem": { "experimentalBypassFor": [{ "type": "header", "key": "next-action" }, { "type": "header", "key": "content-type", "value": "multipart/form-data;.*" }], "initialRevalidateSeconds": false, "srcRoute": "/redeem", "dataRoute": "/redeem.rsc", "allowHeader": ["host", "x-matched-path", "x-prerender-revalidate", "x-prerender-revalidate-if-generated", "x-next-revalidated-tags", "x-next-revalidate-tag-token"] } }, "dynamicRoutes": {}, "notFoundRoutes": [], "preview": { "previewModeId": "371450672f55b27dc6c5a85c304994e9", "previewModeSigningKey": "e555fc5f95b2960e7fed1becc204d46235db2592836bb9afd912448c9558e904", "previewModeEncryptionKey": "5a43bf3cbf7fdb05d38f713df2a2dec15d9097a0f63b46701d586db5e2e9fd88" } };
+    AppPathsManifestKeys = ["/api/rewards/route", "/api/admin/route", "/api/session/route", "/api/tv/[id]/season/[season]/route", "/api/watch-party/rooms/[code]/messages/route", "/api/watch-party/rooms/[code]/route", "/api/redeem/route", "/api/watch-party/rooms/route", "/_not-found", "/", "/movies", "/profile", "/redeem", "/watch-party/[code]", "/tv", "/watch/tv/[id]/[season]/[episode]", "/watch-party", "/admin", "/login", "/faq", "/movie/[id]", "/search", "/signup", "/terms", "/watch/movie/[id]", "/tv/[id]"];
     MiddlewareManifest = { "version": 3, "middleware": {}, "functions": {}, "sortedMiddleware": [] };
-    AppPathsManifest = { "/_not-found/page": "app/_not-found/page.js", "/api/stripe/checkout/route": "app/api/stripe/checkout/route.js", "/api/stripe/portal/route": "app/api/stripe/portal/route.js", "/api/tv/[id]/season/[season]/route": "app/api/tv/[id]/season/[season]/route.js", "/api/webhook/stripe/route": "app/api/webhook/stripe/route.js", "/api/admin/payments/[id]/route": "app/api/admin/payments/[id]/route.js", "/api/payments/settings/route": "app/api/payments/settings/route.js", "/api/admin/payments/route": "app/api/admin/payments/route.js", "/api/stripe/prices/route": "app/api/stripe/prices/route.js", "/api/admin/settings/route": "app/api/admin/settings/route.js", "/api/payments/manual/route": "app/api/payments/manual/route.js", "/api/redeem/route": "app/api/redeem/route.js", "/movies/page": "app/movies/page.js", "/profile/page": "app/profile/page.js", "/premium/page": "app/premium/page.js", "/premium/success/page": "app/premium/success/page.js", "/tv/page": "app/tv/page.js", "/page": "app/page.js", "/watchlist/page": "app/watchlist/page.js", "/watch/tv/[id]/[season]/[episode]/page": "app/watch/tv/[id]/[season]/[episode]/page.js", "/login/page": "app/login/page.js", "/search/page": "app/search/page.js", "/movie/[id]/page": "app/movie/[id]/page.js", "/signup/page": "app/signup/page.js", "/watch/movie/[id]/page": "app/watch/movie/[id]/page.js", "/tv/[id]/page": "app/tv/[id]/page.js", "/dashboard/analytics/page": "app/dashboard/analytics/page.js", "/dashboard/page": "app/dashboard/page.js", "/dashboard/users/page": "app/dashboard/users/page.js", "/dashboard/premium/page": "app/dashboard/premium/page.js", "/dashboard/servers/page": "app/dashboard/servers/page.js" };
-    AppPathRoutesManifest = { "/_not-found/page": "/_not-found", "/api/stripe/checkout/route": "/api/stripe/checkout", "/api/stripe/portal/route": "/api/stripe/portal", "/api/tv/[id]/season/[season]/route": "/api/tv/[id]/season/[season]", "/api/webhook/stripe/route": "/api/webhook/stripe", "/api/admin/payments/[id]/route": "/api/admin/payments/[id]", "/api/payments/settings/route": "/api/payments/settings", "/api/admin/payments/route": "/api/admin/payments", "/api/stripe/prices/route": "/api/stripe/prices", "/api/admin/settings/route": "/api/admin/settings", "/api/payments/manual/route": "/api/payments/manual", "/api/redeem/route": "/api/redeem", "/movies/page": "/movies", "/profile/page": "/profile", "/premium/page": "/premium", "/premium/success/page": "/premium/success", "/tv/page": "/tv", "/page": "/", "/watchlist/page": "/watchlist", "/watch/tv/[id]/[season]/[episode]/page": "/watch/tv/[id]/[season]/[episode]", "/login/page": "/login", "/search/page": "/search", "/movie/[id]/page": "/movie/[id]", "/signup/page": "/signup", "/watch/movie/[id]/page": "/watch/movie/[id]", "/tv/[id]/page": "/tv/[id]", "/dashboard/analytics/page": "/dashboard/analytics", "/dashboard/page": "/dashboard", "/dashboard/users/page": "/dashboard/users", "/dashboard/premium/page": "/dashboard/premium", "/dashboard/servers/page": "/dashboard/servers" };
+    AppPathsManifest = { "/api/rewards/route": "app/api/rewards/route.js", "/api/admin/route": "app/api/admin/route.js", "/api/session/route": "app/api/session/route.js", "/api/tv/[id]/season/[season]/route": "app/api/tv/[id]/season/[season]/route.js", "/api/watch-party/rooms/[code]/messages/route": "app/api/watch-party/rooms/[code]/messages/route.js", "/api/watch-party/rooms/[code]/route": "app/api/watch-party/rooms/[code]/route.js", "/api/redeem/route": "app/api/redeem/route.js", "/api/watch-party/rooms/route": "app/api/watch-party/rooms/route.js", "/_not-found/page": "app/_not-found/page.js", "/page": "app/page.js", "/movies/page": "app/movies/page.js", "/profile/page": "app/profile/page.js", "/redeem/page": "app/redeem/page.js", "/watch-party/[code]/page": "app/watch-party/[code]/page.js", "/tv/page": "app/tv/page.js", "/watch/tv/[id]/[season]/[episode]/page": "app/watch/tv/[id]/[season]/[episode]/page.js", "/watch-party/page": "app/watch-party/page.js", "/admin/page": "app/admin/page.js", "/login/page": "app/login/page.js", "/faq/page": "app/faq/page.js", "/movie/[id]/page": "app/movie/[id]/page.js", "/search/page": "app/search/page.js", "/signup/page": "app/signup/page.js", "/terms/page": "app/terms/page.js", "/watch/movie/[id]/page": "app/watch/movie/[id]/page.js", "/tv/[id]/page": "app/tv/[id]/page.js" };
+    AppPathRoutesManifest = { "/api/rewards/route": "/api/rewards", "/api/admin/route": "/api/admin", "/api/session/route": "/api/session", "/api/tv/[id]/season/[season]/route": "/api/tv/[id]/season/[season]", "/api/watch-party/rooms/[code]/messages/route": "/api/watch-party/rooms/[code]/messages", "/api/watch-party/rooms/[code]/route": "/api/watch-party/rooms/[code]", "/api/redeem/route": "/api/redeem", "/api/watch-party/rooms/route": "/api/watch-party/rooms", "/_not-found/page": "/_not-found", "/page": "/", "/movies/page": "/movies", "/profile/page": "/profile", "/redeem/page": "/redeem", "/watch-party/[code]/page": "/watch-party/[code]", "/tv/page": "/tv", "/watch/tv/[id]/[season]/[episode]/page": "/watch/tv/[id]/[season]/[episode]", "/watch-party/page": "/watch-party", "/admin/page": "/admin", "/login/page": "/login", "/faq/page": "/faq", "/movie/[id]/page": "/movie/[id]", "/search/page": "/search", "/signup/page": "/signup", "/terms/page": "/terms", "/watch/movie/[id]/page": "/watch/movie/[id]", "/tv/[id]/page": "/tv/[id]" };
     FunctionsConfigManifest = { "version": 1, "functions": {} };
-    PagesManifest = { "/_error": "pages/_error.js", "/_app": "pages/_app.js", "/_document": "pages/_document.js", "/404": "pages/404.html" };
+    PagesManifest = { "/_app": "pages/_app.js", "/_error": "pages/_error.js", "/_document": "pages/_document.js", "/404": "pages/404.html" };
     process.env.NEXT_BUILD_ID = BuildId;
     process.env.OPEN_NEXT_BUILD_ID = NextConfig.deploymentId ?? BuildId;
     process.env.NEXT_PREVIEW_MODE_ID = PrerenderManifest?.preview?.previewModeId;
@@ -1262,23 +1271,40 @@ var DetachedPromise = class {
 };
 var DetachedPromiseRunner = class {
   promises = [];
+  /**
+   * Create a deferred promise tracked by this runner.
+   *
+   * @returns The tracked promise and its resolve/reject functions.
+   */
   withResolvers() {
     const detachedPromise = new DetachedPromise();
-    this.promises.push(detachedPromise);
+    this.add(detachedPromise.promise);
     return detachedPromise;
   }
+  /**
+   * Track background work and handle failures immediately.
+   *
+   * @param promise Work to await, including work registered during an active drain.
+   * @returns Nothing; failures are logged rather than propagated.
+   */
   add(promise) {
-    const detachedPromise = new DetachedPromise();
-    this.promises.push(detachedPromise);
-    promise.then(detachedPromise.resolve, detachedPromise.reject);
+    this.promises.push(promise.then(() => {
+    }, error));
   }
+  /**
+   * Drain tracked work, including additions made while earlier work is pending.
+   *
+   * Work started after the drain has settled still needs a new runtime waitUntil.
+   * @returns Resolves when all work registered during this drain has settled.
+   */
   async await() {
     debug(`Awaiting ${this.promises.length} detached promises`);
-    const results = await Promise.allSettled(this.promises.map((p) => p.promise));
-    const rejectedPromises = results.filter((r) => r.status === "rejected");
-    rejectedPromises.forEach((r) => {
-      error(r.reason);
-    });
+    let awaited = 0;
+    while (awaited < this.promises.length) {
+      const batch = this.promises.slice(awaited);
+      awaited = this.promises.length;
+      await Promise.all(batch);
+    }
   }
 };
 async function awaitAllDetachedPromise() {
@@ -1291,14 +1317,15 @@ async function awaitAllDetachedPromise() {
   await promisesToAwait;
 }
 function provideNextAfterProvider() {
-  const NEXT_REQUEST_CONTEXT_SYMBOL = Symbol.for("@next/request-context");
-  const VERCEL_REQUEST_CONTEXT_SYMBOL = Symbol.for("@vercel/request-context");
-  const store = globalThis.__openNextAls.getStore();
-  const waitUntil = store?.waitUntil ?? ((promise) => store?.pendingPromiseRunner.add(promise));
+  const NEXT_REQUEST_CONTEXT_SYMBOL = /* @__PURE__ */ Symbol.for("@next/request-context");
+  const VERCEL_REQUEST_CONTEXT_SYMBOL = /* @__PURE__ */ Symbol.for("@vercel/request-context");
   const nextAfterContext = {
-    get: () => ({
-      waitUntil
-    })
+    get: () => {
+      const store = globalThis.__openNextAls.getStore();
+      return {
+        waitUntil: store?.waitUntil ?? ((promise) => store?.pendingPromiseRunner.add(promise))
+      };
+    }
   };
   globalThis[NEXT_REQUEST_CONTEXT_SYMBOL] = nextAfterContext;
   if (process.env.EMULATE_VERCEL_REQUEST_CONTEXT) {
@@ -1325,6 +1352,47 @@ function runWithOpenNextRequestContext({ isISRRevalidation, waitUntil, requestId
   });
 }
 
+// node_modules/@opennextjs/aws/dist/utils/semver.js
+function compareSemver(v1, operator, v2) {
+  let versionDiff = 0;
+  if (v1 === "latest") {
+    versionDiff = 1;
+  } else {
+    if (/^[^\d]/.test(v1)) {
+      v1 = v1.substring(1);
+    }
+    if (/^[^\d]/.test(v2)) {
+      v2 = v2.substring(1);
+    }
+    const [major1, minor1 = 0, patch1 = 0] = v1.split(".").map(Number);
+    const [major2, minor2 = 0, patch2 = 0] = v2.split(".").map(Number);
+    if (Number.isNaN(major1) || Number.isNaN(major2)) {
+      throw new Error("The major version is required.");
+    }
+    if (major1 !== major2) {
+      versionDiff = major1 - major2;
+    } else if (minor1 !== minor2) {
+      versionDiff = minor1 - minor2;
+    } else if (patch1 !== patch2) {
+      versionDiff = patch1 - patch2;
+    }
+  }
+  switch (operator) {
+    case "=":
+      return versionDiff === 0;
+    case ">=":
+      return versionDiff >= 0;
+    case "<=":
+      return versionDiff <= 0;
+    case ">":
+      return versionDiff > 0;
+    case "<":
+      return versionDiff < 0;
+    default:
+      throw new Error(`Unsupported operator: ${operator}`);
+  }
+}
+
 // node_modules/@opennextjs/aws/dist/core/requestHandler.js
 init_config();
 init_logger();
@@ -1332,6 +1400,133 @@ init_logger();
 // node_modules/@opennextjs/aws/dist/core/patchAsyncStorage.js
 var mod = (init_node_module(), __toCommonJS(node_module_exports));
 var resolveFilename = mod._resolveFilename;
+
+// node_modules/@opennextjs/aws/dist/core/routeMatchMetadata.js
+init_config();
+import path2 from "node:path";
+
+// node_modules/@opennextjs/aws/dist/utils/routeCacheKey.js
+function normalizeAppPath(entry) {
+  const pathname = entry.split("/").reduce((acc, segment, index, segments) => {
+    if (!segment)
+      return acc;
+    if (segment.startsWith("(") && segment.endsWith(")"))
+      return acc;
+    if (segment.startsWith("@"))
+      return acc;
+    if ((segment === "page" || segment === "route") && index === segments.length - 1) {
+      return acc;
+    }
+    return `${acc}/${segment}`;
+  }, "");
+  return pathname === "" ? "/" : pathname;
+}
+function compareAppPaths(a, b) {
+  const aHasSlot = a.includes("/@");
+  const bHasSlot = b.includes("/@");
+  if (aHasSlot && !bHasSlot)
+    return -1;
+  if (!aHasSlot && bHasSlot)
+    return 1;
+  return a.localeCompare(b);
+}
+function selectAppPageEntry(route, appPaths) {
+  let entry;
+  for (const appPath of appPaths) {
+    if (normalizeAppPath(appPath).replace(/%5F/g, "_") !== route)
+      continue;
+    if (entry === void 0 || compareAppPaths(entry, appPath) < 0) {
+      entry = appPath;
+    }
+  }
+  return entry;
+}
+function normalizeLocalePath(pathname, locales) {
+  const segment = pathname.split("/", 2)[1]?.toLowerCase();
+  const locale = locales?.find((l) => l.toLowerCase() === segment);
+  if (!locale) {
+    return pathname;
+  }
+  return pathname.slice(locale.length + 1) || "/";
+}
+
+// node_modules/@opennextjs/aws/dist/core/routeMatchMetadata.js
+var DYNAMIC_SEGMENT_REGEX = /\[{1,2}(\.\.\.)?([^\]]+)\]{1,2}$/;
+function getRouteMatchMetadata(route, pathname) {
+  const definition = getRouteDefinition(route);
+  const params = definition ? getRouteParams(route, normalizePathname(pathname)) : null;
+  return {
+    match: definition && params !== null ? { definition, params } : void 0
+  };
+}
+function getRouteDefinition(route) {
+  const appPaths = Object.keys(AppPathRoutesManifest).filter((appPath) => AppPathRoutesManifest[appPath] === route);
+  const appPages = appPaths.filter((appPath) => appPath.endsWith("/page"));
+  const appPage = selectAppPageEntry(route, appPages);
+  if (appPage) {
+    return {
+      kind: "APP_PAGE",
+      pathname: route,
+      page: appPage,
+      filename: getFilename(AppPathsManifest[appPage]),
+      appPaths: appPages
+    };
+  }
+  const appRoute = appPaths.find((appPath) => appPath.endsWith("/route"));
+  if (appRoute) {
+    return {
+      kind: "APP_ROUTE",
+      pathname: route,
+      page: appRoute,
+      filename: getFilename(AppPathsManifest[appRoute])
+    };
+  }
+  if (PagesManifest[route]) {
+    return {
+      kind: route === "/api" || route.startsWith("/api/") ? "PAGES_API" : "PAGES",
+      pathname: route,
+      page: route,
+      filename: getFilename(PagesManifest[route])
+    };
+  }
+  return void 0;
+}
+function getFilename(manifestPath) {
+  return manifestPath ? path2.join(NEXT_DIR, "server", manifestPath) : "";
+}
+function normalizePathname(pathname) {
+  const basePath = NextConfig.basePath;
+  let normalized = pathname;
+  if (basePath && (normalized === basePath || normalized.startsWith(`${basePath}/`))) {
+    normalized = normalized.slice(basePath.length) || "/";
+  }
+  normalized = normalizeLocalePath(normalized, NextConfig.i18n?.locales);
+  return normalized !== "/" && normalized.endsWith("/") ? normalized.slice(0, -1) : normalized;
+}
+function getRouteParams(route, pathname) {
+  const dynamicRoute = RoutesManifest.routes.dynamic.find(({ page }) => page === route);
+  if (!dynamicRoute) {
+    return pathname === route ? void 0 : null;
+  }
+  const result = new RegExp(dynamicRoute.regex).exec(pathname);
+  if (!result) {
+    return null;
+  }
+  const params = {};
+  let group = 1;
+  for (const segment of route.split("/")) {
+    const dynamicSegment = DYNAMIC_SEGMENT_REGEX.exec(segment);
+    if (!dynamicSegment) {
+      continue;
+    }
+    const [, isCatchAll, name] = dynamicSegment;
+    const value = result[group++];
+    if (value !== void 0) {
+      params[name] = isCatchAll ? value.split("/").map(decodeURIComponent) : decodeURIComponent(value);
+    }
+  }
+  return params;
+}
 
 // node_modules/@opennextjs/aws/dist/core/routing/util.js
 import crypto from "node:crypto";
@@ -1517,8 +1712,8 @@ function acceptLanguage(header = "", preferences) {
 }
 
 // node_modules/@opennextjs/aws/dist/core/routing/i18n/index.js
-function isLocalizedPath(path2) {
-  return NextConfig.i18n?.locales.includes(path2.split("/")[1].toLowerCase()) ?? false;
+function isLocalizedPath(path3) {
+  return NextConfig.i18n?.locales.includes(path3.split("/")[1].toLowerCase()) ?? false;
 }
 function getLocaleFromCookie(cookies) {
   const i18n = NextConfig.i18n;
@@ -1603,9 +1798,9 @@ function cyrb128(str) {
 }
 
 // node_modules/@opennextjs/aws/dist/core/routing/util.js
-function constructNextUrl(baseUrl, path2) {
+function constructNextUrl(baseUrl, path3) {
   const nextBasePath = NextConfig.basePath ?? "";
-  const url = new URL(`${nextBasePath}${path2}`, baseUrl);
+  const url = new URL(`${nextBasePath}${path3}`, baseUrl);
   return url.href;
 }
 function convertRes(res) {
@@ -1628,17 +1823,6 @@ function convertRes(res) {
     body,
     isBase64Encoded
   };
-}
-function convertToQueryString(query) {
-  const queryStrings = [];
-  Object.entries(query).forEach(([key, value]) => {
-    if (Array.isArray(value)) {
-      value.forEach((entry) => queryStrings.push(`${key}=${entry}`));
-    } else {
-      queryStrings.push(`${key}=${value}`);
-    }
-  });
-  return queryStrings.length > 0 ? `?${queryStrings.join("&")}` : "";
 }
 function convertToQuery(querystring) {
   if (!querystring)
@@ -1694,7 +1878,7 @@ function addOpenNextHeader(headers) {
 }
 async function revalidateIfRequired(host, rawPath, headers, req) {
   if (headers[NEXTJS_CACHE_HEADER] === "STALE") {
-    const internalMeta = req?.[Symbol.for("NextInternalRequestMeta")];
+    const internalMeta = req?.[/* @__PURE__ */ Symbol.for("NextInternalRequestMeta")];
     const revalidateUrl = internalMeta?._nextDidRewrite ? rawPath.startsWith("/_next/data/") ? `/_next/data/${BuildId}${internalMeta?._nextRewroteUrl}.json` : internalMeta?._nextRewroteUrl : rawPath;
     try {
       const hash = (str) => crypto.createHash("md5").update(str).digest("hex");
@@ -1777,13 +1961,6 @@ init_cacheHeaders();
 // node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
 init_cacheHeaders();
 init_logger();
-var CACHE_ONE_YEAR = 60 * 60 * 24 * 365;
-var CACHE_ONE_MONTH = 60 * 60 * 24 * 30;
-
-// node_modules/@opennextjs/aws/dist/core/routing/matcher.js
-init_config();
-init_stream();
-init_logger();
 
 // node_modules/@opennextjs/aws/dist/core/routing/routeMatcher.js
 init_config();
@@ -1804,8 +1981,8 @@ function routeMatcher(routeDefinitions) {
       routePathsSet.add(v);
     }
   }
-  return function matchRoute(path2) {
-    const foundRoutes = regexp.filter((route) => route.regexp.test(path2));
+  return function matchRoute(path3) {
+    const foundRoutes = regexp.filter((route) => route.regexp.test(path3));
     return foundRoutes.map((foundRoute) => {
       let routeType = "page";
       if (appPathsSet.has(foundRoute.page)) {
@@ -1836,8 +2013,18 @@ function getStaticAPIRoutes() {
   return [...pagesStaticAPIRoutes, ...appPathsStaticAPIRoutes];
 }
 
+// node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js
+var CACHE_ONE_YEAR = 60 * 60 * 24 * 365;
+var CACHE_ONE_MONTH = 60 * 60 * 24 * 30;
+
+// node_modules/@opennextjs/aws/dist/core/routing/matcher.js
+init_config();
+init_stream();
+init_logger();
+
 // node_modules/@opennextjs/aws/dist/core/routing/middleware.js
 init_config();
+init_util();
 init_cacheHeaders();
 init_stream();
 init_utils();
@@ -1880,6 +2067,19 @@ var nextServer = new NextServer.default({
     cacheHandler: cacheHandlerPath,
     cacheMaxMemorySize: 0,
     // We need to disable memory cache
+    //#endOverride
+    // Next.js 16 promoted `cacheHandlers` out of `experimental` to a top-level
+    // config key. At runtime `route-module.js#loadCustomCacheHandlers` reads
+    // `nextConfig.cacheHandlers` (top-level) — the nested `experimental` copy
+    // below is ignored on Next >= 16, so the composable ("use cache") handler
+    // must also be registered here or Next falls back to its in-memory default
+    // and composable entries never reach the incremental cache override.
+    // Older Next versions ignore this unknown top-level key and read the
+    // `experimental` copy instead; setting both is safe across versions.
+    //#override topLevelComposableCache
+    cacheHandlers: {
+      default: composableCacheHandlerPath
+    },
     //#endOverride
     experimental: {
       ...NextConfig.experimental,
@@ -2085,7 +2285,7 @@ async function processRequest(req, res, routingResult) {
     invokeStatus
   };
   try {
-    req.url = initialURL.pathname + convertToQueryString(routingResult.internalEvent.query);
+    req.url = initialURL.pathname + initialURL.search;
     await requestHandler(requestMetadata)(req, res);
   } catch (e) {
     if (e.constructor.name === "NoFallbackError") {
@@ -2096,8 +2296,9 @@ async function processRequest(req, res, routingResult) {
     }
   }
 }
+var MAX_RENDER_ATTEMPTS = 6;
 async function handleNoFallbackError(req, res, routingResult, metadata, index = 1) {
-  if (index >= 5) {
+  if (index >= MAX_RENDER_ATTEMPTS) {
     await tryRenderError("500", res, routingResult.internalEvent);
     return;
   }
@@ -2105,11 +2306,26 @@ async function handleNoFallbackError(req, res, routingResult, metadata, index = 
     await tryRenderError("404", res, routingResult.internalEvent);
     return;
   }
+  const route = routingResult.resolvedRoutes[index].route;
   try {
+    let routeMatchMetadata = {};
+    if (compareSemver(globalThis.nextVersion, ">=", "16.4.0")) {
+      try {
+        routeMatchMetadata = getRouteMatchMetadata(route, routingResult.internalEvent.rawPath);
+      } catch (e) {
+        if (!(e instanceof URIError)) {
+          throw e;
+        }
+        await tryRenderError("400", res, routingResult.internalEvent);
+        return;
+      }
+    }
     await requestHandler({
       ...routingResult,
-      invokeOutput: routingResult.resolvedRoutes[index].route,
-      ...metadata
+      invokeOutput: route,
+      ...metadata,
+      // Must come after `metadata` to override the stale `match` of the previous attempt.
+      ...routeMatchMetadata
     })(req, res);
   } catch (e) {
     if (e.constructor.name === "NoFallbackError") {
@@ -2131,8 +2347,8 @@ async function tryRenderError(type, res, internalEvent) {
     });
     const requestMetadata = {
       // By setting invokePath and invokeQuery we can bypass some of the routing logic in Next.js
-      invokePath: type === "404" ? "/404" : "/500",
-      invokeStatus: type === "404" ? 404 : 500,
+      invokePath: `/${type}`,
+      invokeStatus: Number(type),
       middlewareInvoke: false
     };
     await requestHandler(requestMetadata)(_req, res);

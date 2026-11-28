@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { X, Zap } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { shouldSuppressAds } from "@/lib/ad-access";
 
 interface Props {
   slot?: "top" | "bottom" | "sidebar";
@@ -17,10 +19,9 @@ declare global {
 
 export default function AdBanner({ slot = "bottom", className = "" }: Props) {
   const [dismissed, setDismissed] = useState(false);
+  const { adsFree, entitlementLoading } = useAuth();
 
-  if (!ADS_ENABLED) return null;
-
-  const isTop     = slot === "top";
+  const shouldSuppress = !ADS_ENABLED || shouldSuppressAds(adsFree, entitlementLoading);
   const isSidebar = slot === "sidebar";
   const adSlot = slot === "top"
     ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP || process.env.NEXT_PUBLIC_ADSENSE_SLOT
@@ -29,15 +30,15 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
       : process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || process.env.NEXT_PUBLIC_ADSENSE_SLOT;
 
   useEffect(() => {
-    if (!adSlot) return;
+    if (!adSlot || shouldSuppress) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       // AdSense can reject a unit while the site is under review.
     }
-  }, [adSlot]);
+  }, [adSlot, shouldSuppress]);
 
-  if (!adSlot || dismissed) return null;
+  if (shouldSuppress || !adSlot || dismissed) return null;
 
   return (
     <div className={`relative overflow-hidden ${className}`}
@@ -81,8 +82,9 @@ export default function AdBanner({ slot = "bottom", className = "" }: Props) {
 // Inline dismissible banner version for watch pages
 export function AdOverlay() {
   const [dismissed, setDismissed] = useState(false);
+  const { adsFree, entitlementLoading } = useAuth();
 
-  if (!ADS_ENABLED || dismissed) return null;
+  if (!ADS_ENABLED || shouldSuppressAds(adsFree, entitlementLoading) || dismissed) return null;
 
   return (
     <div className="rounded-xl p-3 flex items-center justify-between gap-4"

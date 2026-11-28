@@ -4,6 +4,13 @@ import MediaRow from "@/components/MediaRow";
 import GenreBrowse from "@/components/GenreBrowse";
 import ContinueWatching from "@/components/ContinueWatching";
 import AdBanner from "@/components/AdBanner";
+import RewardAdCard from "@/components/RewardAdCard";
+
+const emptyPage = { page: 1, results: [], total_pages: 0, total_results: 0 };
+
+function withFallback<T>(request: Promise<T>, fallback: T): Promise<T> {
+  return request.catch(() => fallback);
+}
 
 const row = (item: any, mt: "movie"|"tv") => ({
   id: item.id, title: item.title || item.name,
@@ -13,12 +20,20 @@ const row = (item: any, mt: "movie"|"tv") => ({
 
 export default async function Home() {
   const [tM, tTV, pM, trM, npM, upM, pTV, trTV, onA, genres] = await Promise.all([
-    tmdb.movies.trending(), tmdb.tv.trending(),
-    tmdb.movies.popular(), tmdb.movies.topRated(),
-    tmdb.movies.nowPlaying(), tmdb.movies.upcoming(),
-    tmdb.tv.popular(), tmdb.tv.topRated(), tmdb.tv.onAir(),
-    tmdb.genres.movies(),
+    withFallback(tmdb.movies.trending(), emptyPage),
+    withFallback(tmdb.tv.trending(), emptyPage),
+    withFallback(tmdb.movies.popular(), emptyPage),
+    withFallback(tmdb.movies.topRated(), emptyPage),
+    withFallback(tmdb.movies.nowPlaying(), emptyPage),
+    withFallback(tmdb.movies.upcoming(), emptyPage),
+    withFallback(tmdb.tv.popular(), emptyPage),
+    withFallback(tmdb.tv.topRated(), emptyPage),
+    withFallback(tmdb.tv.onAir(), emptyPage),
+    withFallback(tmdb.genres.movies(), { genres: [] }),
   ]);
+
+  const hasCatalogData = [tM, tTV, pM, trM, npM, upM, pTV, trTV, onA]
+    .some((response) => response.results.length > 0) || genres.genres.length > 0;
 
   const heroItems = [
     ...tM.results.slice(0, 4),
@@ -26,12 +41,19 @@ export default async function Home() {
   ].sort(() => Math.random() - 0.5).slice(0, 7);
 
   return (
-    <div>
+    <div className="pt-16">
+      <RewardAdCard />
       <HeroBanner items={heroItems} />
       <div className="max-w-7xl mx-auto -mt-6 relative" style={{ zIndex: 10 }}>
         <ContinueWatching />
 
-        {/* Ad banner — auto-hidden for premium users */}
+        {!hasCatalogData && (
+          <p role="status" className="mx-4 my-6 rounded-xl border border-white/10 bg-white/[.03] p-4 text-center text-sm text-gray-400 sm:mx-6">
+            The catalog is temporarily unavailable. Please try again shortly.
+          </p>
+        )}
+
+        {/* Ad banner */}
         <div className="px-4 sm:px-6 py-2">
           <AdBanner slot="top" />
         </div>

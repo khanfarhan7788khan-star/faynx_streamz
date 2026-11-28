@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, Info, Star, Calendar, ChevronLeft, ChevronRight, Film, Tv2, Zap } from "lucide-react";
 import { backdropUrl } from "@/lib/tmdb";
-import WatchlistButton from "./WatchlistButton";
 
 type Item = any;
 const isMovie = (item: Item) => "title" in item;
@@ -25,7 +24,7 @@ export default function HeroBanner({ items }: { items: Item[] }) {
   }, [items.length, go]);
 
   if (!items.length) return (
-    <div className="h-[68vh] min-h-[480px] max-h-[760px] skeleton flex items-end pb-20">
+    <div className="h-[68vh] min-h-[600px] max-h-[760px] max-[640px]:min-h-[540px] skeleton flex items-end pb-20">
       <div className="max-w-7xl mx-auto px-6 w-full space-y-4">
         <div className="w-24 h-5 skeleton rounded-full" />
         <div className="w-80 h-16 skeleton rounded-2xl" />
@@ -45,7 +44,7 @@ export default function HeroBanner({ items }: { items: Item[] }) {
   const type = isMovie(item) ? "movie" : "tv";
 
   return (
-    <div className="relative h-[68vh] min-h-[480px] max-h-[760px] overflow-hidden">
+    <div className="relative h-[68vh] min-h-[600px] max-h-[760px] max-[640px]:h-[72svh] max-[640px]:min-h-[540px] max-[640px]:max-h-[720px] overflow-hidden">
       {/* Backdrop */}
       <div className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}>
         <Image src={backdropUrl(item.backdrop_path, "original")} alt={title} fill className="object-cover" priority unoptimized />
@@ -60,7 +59,7 @@ export default function HeroBanner({ items }: { items: Item[] }) {
         style={{ backgroundImage: "repeating-linear-gradient(0deg,rgba(0,0,0,0.15) 0px,rgba(0,0,0,0.15) 1px,transparent 1px,transparent 4px)" }} />
 
       {/* Content */}
-      <div className={`absolute inset-0 flex items-end pb-20 sm:pb-28 transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
+      <div className={`absolute inset-x-0 top-16 sm:top-[72px] bottom-0 flex items-end pb-20 sm:pb-28 transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
         style={{ zIndex: 2 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full">
           <div className="max-w-[620px]">
@@ -89,13 +88,13 @@ export default function HeroBanner({ items }: { items: Item[] }) {
             </div>
 
             {/* Title */}
-            <h1 className="text-white leading-[0.9] mb-5 font-['Orbitron'] font-bold"
+            <h1 className="text-white leading-[1.05] mb-4 sm:mb-5 font-['Orbitron'] font-bold break-words"
               style={{ fontSize: "clamp(2rem,5.5vw,4.5rem)", textShadow: "0 0 60px rgba(229,9,20,0.2)", letterSpacing: "0.02em" }}>
               {title}
             </h1>
 
             {/* Overview */}
-            <p className="text-gray-300 text-[15px] lc3 mb-8 leading-relaxed" style={{ maxWidth: 480 }}>
+            <p className="text-gray-300 text-sm sm:text-[15px] lc3 mb-6 sm:mb-8 leading-relaxed" style={{ maxWidth: 480 }}>
               {item.overview}
             </p>
 
@@ -107,7 +106,6 @@ export default function HeroBanner({ items }: { items: Item[] }) {
               <Link href={`/${type}/${item.id}`} className="btn-ghost">
                 <Info size={17} />Details
               </Link>
-              <WatchlistButton id={item.id} mediaType={type} title={title} posterPath={item.poster_path} variant="icon" />
             </div>
           </div>
         </div>

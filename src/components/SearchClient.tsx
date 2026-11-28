@@ -121,7 +121,7 @@ export default function SearchClient({ query, page, results, totalPages, totalRe
       )}
 
       {!pending && filtered && filtered.length > 0 && (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3">
           {filtered.map(item => {
             const title = item.title || item.name || "?";
             const year = (item.release_date || item.first_air_date)?.split("-")[0];

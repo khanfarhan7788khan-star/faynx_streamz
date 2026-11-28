@@ -8,26 +8,3 @@ export interface TMDBVideo { id:string;key:string;name:string;site:string;type:s
 export interface TMDBPaginatedResponse<T> { page:number;results:T[];total_pages:number;total_results:number; }
 export type MediaType="movie"|"tv";
 export interface SearchResult { id:number;media_type:MediaType;title?:string;name?:string;poster_path:string|null;backdrop_path:string|null;overview:string;release_date?:string;first_air_date?:string;vote_average:number;genre_ids:number[];popularity:number; }
-export interface WatchlistItem { id:number;mediaType:MediaType;title:string;posterPath:string|null;addedAt:number; }
-
-export type ManualPremiumPlan = "weekly" | "monthly" | "yearly";
-export type PaymentMethod = "upi" | "qr" | "bank_transfer";
-export type PaymentStatus = "pending" | "verified" | "rejected" | "activated";
-export type CodeStatus = "generated" | "used" | "expired";
-
-export interface PremiumPlanConfig {
-	id: ManualPremiumPlan;
-	name: string;
-	amount: number;
-	currency: string;
-	durationDays: number;
-}
-
-export interface PaymentSettings {
-	upiId: string;
-	qrCode: string;
-	instructions: string;
-	supportedCurrencies: string[];
-	prices: Record<string, Record<ManualPremiumPlan, number>>;
-	durations: Record<ManualPremiumPlan, number>;
-}

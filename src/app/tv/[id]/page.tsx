@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Play, Star, Clock, Calendar, Film, Tv2 } from "lucide-react";
+import { Play, Star, Clock, Calendar, Film, Tv2, Users } from "lucide-react";
 import { tmdb, backdropUrl, posterUrl, profileUrl } from "@/lib/tmdb";
 import MediaRow from "@/components/MediaRow";
-import WatchlistButton from "@/components/WatchlistButton";
 import SeasonAccordion from "@/components/SeasonAccordion";
 
 export async function generateMetadata({
@@ -123,7 +122,7 @@ export default async function TVDetail({
             </div>
 
             <h1
-              className="font-['Orbitron'] tracking-wider text-white mb-2"
+              className="font-['Orbitron'] tracking-wider text-white mb-2 break-words"
               style={{
                 fontSize: "clamp(2rem,4vw,3.5rem)",
                 textShadow: "0 0 40px rgba(229,9,20,0.22)",
@@ -233,12 +232,7 @@ export default async function TVDetail({
                 {firstSeason && firstEpisode ? `Watch S${firstSeason.season_number}E${firstEpisode}` : "Choose Episode"}
               </Link>
 
-              <WatchlistButton
-                id={id}
-                mediaType="tv"
-                title={show.name}
-                posterPath={show.poster_path}
-              />
+              {firstSeason && firstEpisode && <Link href={`/watch-party?mediaType=tv&tmdbId=${id}&season=${firstSeason.season_number}&episode=${firstEpisode}&title=${encodeURIComponent(show.name)}`} className="btn-ghost"><Users size={16} /> Watch with friends</Link>}
 
               {trailer && (
                 <a

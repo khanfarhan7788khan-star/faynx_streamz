@@ -1,14 +1,18 @@
 {
+  "id": "/",
   "name": "FAYNX STREAMX",
   "short_name": "FAYNX",
-  "description": "Premium free streaming — Movies & TV Shows in HD",
+  "description": "Discover movies and TV shows to watch in HD",
   "icons": [
-    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "theme_color": "#e50914",
   "background_color": "#080808",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "start_url": "/",
-  "orientation": "portrait"
+  "scope": "/",
+  "orientation": "portrait",
+  "categories": ["entertainment", "video"]
 }

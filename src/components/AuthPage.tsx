@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, ArrowRight, Zap, Github, Sparkles } from "lucide-react";
-import { auth, RecaptchaVerifier, signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword, sendPhoneCode, completePhoneSignIn } from "@/lib/firebase";
+import { createPhoneRecaptchaVerifier, signUpWithEmail, signInWithEmail, signInWithGoogle, signInWithGithub, resetPassword, sendPhoneCode, completePhoneSignIn } from "@/lib/firebase";
+import type { RecaptchaVerifier } from "firebase/auth";
 import { useAuth } from "@/context/AuthContext";
 
 const ERRS: Record<string, string> = {
@@ -69,7 +70,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
           if (tab === "signup" && !name.trim()) { setErr("Enter your name."); return; }
           if (!/^\+[1-9]\d{7,14}$/.test(phone.trim())) { setErr("Enter your phone number with country code, for example +14155552671."); return; }
           if (!recaptcha.current) {
-            recaptcha.current = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+            recaptcha.current = await createPhoneRecaptchaVerifier("recaptcha-container");
           }
           setConfirmation(await sendPhoneCode(phone.trim(), recaptcha.current));
           setOk("Verification code sent by SMS.");
@@ -128,7 +129,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8"
             style={{ background:"rgba(229,9,20,0.1)", border:"1px solid rgba(229,9,20,0.25)" }}>
             <Sparkles size={12} style={{ color:"#ff4444" }} />
-            <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color:"#ff6b6b" }}>Premium Streaming</span>
+            <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color:"#ff6b6b" }}>FAYNX STREAMX</span>
           </div>
           <h2 className="font-['Orbitron'] font-bold leading-[0.95] mb-6"
             style={{ fontSize:"clamp(2.5rem,4vw,3.8rem)", letterSpacing:"0.04em" }}>
@@ -143,7 +144,7 @@ export default function AuthPage({ mode }: { mode: "login"|"signup" }) {
             {[
               "17+ servers — switch anytime, never buffer",
               "Multi-language audio — Hindi, Tamil, French & more",
-              "Cloud watchlist synced across all devices",
+              "Keep discovering movies and TV shows",
               "Free account — no subscription required",
             ].map(f => (
               <div key={f} className="flex items-center gap-3 text-sm text-gray-400">

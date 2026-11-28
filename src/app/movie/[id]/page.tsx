@@ -9,11 +9,11 @@ import {
   Film,
   Globe,
   DollarSign,
+  Users,
 } from "lucide-react";
 import { tmdb, backdropUrl, posterUrl, profileUrl } from "@/lib/tmdb";
 import { uniqueMovieRecommendations } from "@/lib/recommendations";
 import MediaRow from "@/components/MediaRow";
-import WatchlistButton from "@/components/WatchlistButton";
 
 export async function generateMetadata({
   params,
@@ -140,7 +140,7 @@ export default async function MovieDetail({
             </div>
 
             <h1
-              className="font-['Orbitron'] tracking-wider text-white mb-2"
+              className="font-['Orbitron'] tracking-wider text-white mb-2 break-words"
               style={{
                 fontSize: "clamp(2rem,4vw,3.5rem)",
                 textShadow: "0 0 40px rgba(229,9,20,0.22)",
@@ -243,12 +243,9 @@ export default async function MovieDetail({
                 Watch Now
               </Link>
 
-              <WatchlistButton
-                id={id}
-                mediaType="movie"
-                title={movie.title}
-                posterPath={movie.poster_path}
-              />
+              <Link href={`/watch-party?mediaType=movie&tmdbId=${id}&title=${encodeURIComponent(movie.title)}`} className="btn-ghost">
+                <Users size={16} /> Watch with friends
+              </Link>
 
               {trailer && (
                 <a
