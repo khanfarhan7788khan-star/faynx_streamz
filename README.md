@@ -36,6 +36,10 @@ The app also needs `NEXT_PUBLIC_TMDB_API_KEY` for TMDB metadata and images.
 - `/login` and `/signup` — Firebase Authentication
 - `/profile` — Display name and account basics
 
+## Android app
+
+The Android project in [`android/`](android/) is a native Kotlin/Jetpack Compose app for browsing and searching movies and TV, viewing details, and selecting episodes. Playback uses the authorized provider's embedded player. See [`android/README.md`](android/README.md) for API configuration and APK build instructions.
+
 ## Cloudflare Workers
 
 Build and preview locally with:
