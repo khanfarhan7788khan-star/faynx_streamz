@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { Search, X, Menu, LogIn, LogOut, User, ChevronDown, Film, Tv, Home, Zap, KeyRound, CircleHelp, MessageCircle, FileText, ExternalLink } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { logout } from "@/lib/firebase";
+import PWAInstallButton from "@/components/PWAInstallButton";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -205,6 +206,8 @@ export default function Navbar() {
               </Link>
             )
           )}
+
+          <PWAInstallButton />
 
           {/* Mobile hamburger */}
           <button onClick={()=>setMob(!mob)} aria-label={mob ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mob} aria-controls="mobile-navigation" className="md:hidden min-w-11 min-h-11 flex items-center justify-center rounded-full text-gray-300 hover:text-white hover:bg-white/5">

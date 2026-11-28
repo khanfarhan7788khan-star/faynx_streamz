@@ -8,7 +8,6 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Navbar from "@/components/Navbar";
 import PublicChrome from "@/components/PublicChrome";
 import AdFreePromoModal from "@/components/AdFreePromoModal";
-import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 export const metadata: Metadata = {
   title: {
@@ -158,7 +157,6 @@ export default function RootLayout({
       >
         <AuthProvider>
           <AdFreePromoModal />
-          <PWAInstallPrompt />
           <Suspense fallback={null}>
             <GoogleAnalytics />
           </Suspense>
